@@ -12,7 +12,7 @@ import { daily, dateKey } from '../src/data/daily.ts'
 import { CHAPTERS, CHAPTER_SIZE, RECIPES } from '../src/data/recipes.ts'
 import { GOOD_ART, PLACE_ART } from '../src/ui/art.ts'
 import { moves, TEXT } from '../src/ui/i18n.ts'
-import { parse } from '../src/ui/store.ts'
+import { fresh, givenLang, parse, write } from '../src/ui/store.ts'
 
 const levels = JSON.parse(readFileSync(new URL('../src/data/levels.json', import.meta.url), 'utf8')) as Level[]
 const rulesOf = (level: Level): Rules => ({ specs: level.specs, placeOf: PLACE_OF })
@@ -125,6 +125,22 @@ test('numbers of moves have the right form', () => {
   assert.equal(forms('uk'), '1 хід, 2 ходи, 5 ходів, 11 ходів, 12 ходів, 21 хід, 22 ходи, 25 ходів, 111 ходів')
   assert.equal(forms('ru'), '1 ход, 2 хода, 5 ходов, 11 ходов, 12 ходов, 21 ход, 22 хода, 25 ходов, 111 ходов')
   assert.equal(forms('en'), '1 move, 2 moves, 5 moves, 11 moves, 12 moves, 21 moves, 22 moves, 25 moves, 111 moves')
+})
+
+test('language: the choice of the player, then the link, then the browser', () => {
+  assert.equal(givenLang('?lang=ru', 'en-GB'), 'ru')
+  assert.equal(givenLang('?lang=xx', 'uk-UA'), 'uk')
+  assert.equal(givenLang('', 'de-DE'), 'en')
+  assert.ok(!('lang' in JSON.parse(write(fresh()))))
+  const picked = parse(write({ ...fresh(), lang: 'ru', langPicked: true }))
+  assert.ok(picked?.lang === 'ru' && picked.langPicked)
+})
+
+test('both lists of dark colours are equal', () => {
+  const css = readFileSync(new URL('../src/ui/style.css', import.meta.url), 'utf8')
+  const colours = (start: string) => css.slice(css.indexOf(start)).split('}')[0]?.match(/--[\w-]+: [^;]+/g)
+  assert.ok((colours(":root:not([data-theme='light'])")?.length ?? 0) > 10)
+  assert.deepEqual(colours(":root[data-theme='dark']"), colours(":root:not([data-theme='light'])"))
 })
 
 test('the facts page is up to date', async () => {

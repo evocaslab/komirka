@@ -16,7 +16,7 @@
   --font-title: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Noto Serif', Georgia, serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --wall: #2b2520;
     --wall-2: #221d19;
     --ink: #f4e8d6;
@@ -31,6 +31,24 @@
     --main-ink: #14301f;
     --glow: #8ec5ff;
   }
+}
+/* The same colours when the link asks for them; a test keeps both lists equal. */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --wall: #2b2520;
+  --wall-2: #221d19;
+  --ink: #f4e8d6;
+  --quiet: #c9b79f;
+  --paper: #3a322a;
+  --line: #8f7a63;
+  --wood: #8f643b;
+  --wood-dark: #5f4025;
+  --wood-light: #a97a4c;
+  --inside: #3d2918;
+  --main: #8fd0ae;
+  --main-ink: #14301f;
+  --glow: #8ec5ff;
 }
 /* The seven places. Every colour comes with a mark and a word. */
 .p-counter { --chip: #f7d672; --mark: #6d4d00; }

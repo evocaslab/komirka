@@ -29,6 +29,8 @@ export interface Game {
 export interface Saved {
   v: 1
   lang: Lang
+  /** The player picked the language. Only then is it written down; otherwise the link or the browser decides each time. */
+  langPicked: boolean
   sound: boolean
   labels: LabelMode
   /** Level number → fewest moves. */
@@ -55,9 +57,14 @@ export interface Saved {
 
 const KEY = 'komirka'
 
+/** `?lang=uk` in the link, else the language of the browser. */
+export function givenLang(search = globalThis.location?.search ?? '', browser = navigator.language): Lang {
+  const asked = new URLSearchParams(search).get('lang')
+  return LANGS.find((lang) => lang === asked) ?? (/^ru/.test(browser) ? 'ru' : /^(uk|be)/.test(browser) ? 'uk' : 'en')
+}
+
 export function fresh(): Saved {
-  const lang: Lang = /^ru/.test(navigator.language) ? 'ru' : /^(uk|be)/.test(navigator.language) ? 'uk' : 'en'
-  return { v: 1, lang, sound: false, labels: 'learn', done: {}, known: {}, told: {}, met: [], pace: 'adaptive', skill: START, gentle: false, count: 0, seen: {}, days: [], game: null, today: null, aside: null }
+  return { v: 1, lang: givenLang(), langPicked: false, sound: false, labels: 'learn', done: {}, known: {}, told: {}, met: [], pace: 'adaptive', skill: START, gentle: false, count: 0, seen: {}, days: [], game: null, today: null, aside: null }
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -77,9 +84,11 @@ export function parse(text: string): Saved | null {
   if (!isObject(raw) || raw['v'] !== 1 || !isCounts(raw['done']) || !isCounts(raw['known'])) return null
   const met = Array.isArray(raw['met']) ? raw['met'].filter((id): id is string => typeof id === 'string') : []
   const labels = raw['labels']
+  const lang = LANGS.find((one) => one === raw['lang'])
   return {
     v: 1,
-    lang: LANGS.find((lang) => lang === raw['lang']) ?? 'uk',
+    lang: lang ?? givenLang(),
+    langPicked: lang !== undefined,
     sound: raw['sound'] === true,
     labels: labels === 'always' || labels === 'never' ? labels : 'learn',
     done: raw['done'],
@@ -119,6 +128,11 @@ function isGame(value: unknown): value is Game {
   )
 }
 
+/** What is kept in the browser and in the file. */
+export function write({ lang, langPicked, ...rest }: Saved): string {
+  return JSON.stringify(langPicked ? { ...rest, lang } : rest)
+}
+
 export function load(): Saved {
   try {
     const text = localStorage.getItem(KEY)
@@ -131,7 +145,7 @@ export function load(): Saved {
 /** False when the browser refuses to keep anything: private mode, a full disk, a closed frame. The game goes on. */
 export function store(saved: Saved): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(saved))
+    localStorage.setItem(KEY, write(saved))
     return true
   } catch {
     return false

@@ -15,7 +15,7 @@ import levelData from '../data/levels.json'
 import { dailySvg, goodSvg, ICONS, placeSvg } from './art.ts'
 import { moves as movesText, say } from './i18n.ts'
 import type { Key } from './i18n.ts'
-import { load, parse, store } from './store.ts'
+import { load, parse, store, write } from './store.ts'
 import type { Game, LabelMode } from './store.ts'
 import { play } from './sound.ts'
 import { Table } from './table.ts'
@@ -786,7 +786,7 @@ function showBook(): void {
 
 function saveFile(): void {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(saved)], { type: 'application/json' }))
+  link.href = URL.createObjectURL(new Blob([write(saved)], { type: 'application/json' }))
   link.download = 'komirka.json'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
@@ -900,6 +900,7 @@ byId('menu-sheet').addEventListener('change', (event) => {
   }
   if (name === 'lang') {
     saved.lang = LANGS.find((lang) => lang === value) ?? 'uk'
+    saved.langPicked = true
     relabel()
     tell('')
     showMenu()
@@ -955,6 +956,19 @@ async function keepOffline(): Promise<void> {
   }
 }
 
+/** `?theme=dark` or `light` in the link; without it the page follows the system. */
+function dress(): void {
+  const theme = new URLSearchParams(location.search).get('theme')
+  if (theme !== 'light' && theme !== 'dark') return
+  document.documentElement.dataset['theme'] = theme
+  // The bar of the browser takes the same colour.
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    if (meta.media.includes(theme)) meta.media = ''
+    else meta.remove()
+  })
+}
+
+dress()
 relabel()
 resume()
 void keepOffline()

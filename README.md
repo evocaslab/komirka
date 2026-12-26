@@ -43,7 +43,7 @@ the levels and the texts are held by tests. How and why it is made this way: [do
 
 ## License
 
-MIT or Apache-2.0, as you like: [LICENSE](LICENSE).
+MIT or Apache-2.0, as you like: [LICENSE](LICENSE). The name and the icon are not part of it: [TRADEMARKS.md](TRADEMARKS.md).
 
 ---
 
