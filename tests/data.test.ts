@@ -12,6 +12,7 @@ import { daily, dateKey } from '../src/data/daily.ts'
 import { CHAPTERS, CHAPTER_SIZE, RECIPES } from '../src/data/recipes.ts'
 import { GOOD_ART, PLACE_ART } from '../src/ui/art.ts'
 import { moves, TEXT } from '../src/ui/i18n.ts'
+import { menuHref } from '../src/ui/menu.ts'
 import { fresh, givenLang, parse, write } from '../src/ui/store.ts'
 
 const levels = JSON.parse(readFileSync(new URL('../src/data/levels.json', import.meta.url), 'utf8')) as Level[]
@@ -166,4 +167,12 @@ test('a damaged save is refused, a good one is kept', () => {
   assert.deepEqual(parse(text)?.skill, START)
   assert.deepEqual(parse(JSON.stringify({ v: 1, done: {}, known: {}, skill: { at: 'x', rated: 1 } }))?.skill, START)
   assert.equal(parse(JSON.stringify({ v: 1, lang: 'ru', done: {}, known: {} }))?.lang, 'ru')
+})
+
+test('the way back to all games is there only where the menu serves the game', () => {
+  const at = (hostname: string, pathname: string) => menuHref({ hostname, pathname })
+  assert.equal(at('games.example', '/komirka/'), '../')
+  assert.equal(at('games.example', '/komirka/index.html'), '../')
+  for (const alone of ['/', '/index.html', '/komirka', '/play-komirka/', '/a/komirka/', 'srcdoc']) assert.equal(at('games.example', alone), null)
+  assert.equal(at('someone.github.io', '/komirka/'), null)
 })

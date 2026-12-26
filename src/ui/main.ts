@@ -15,6 +15,7 @@ import levelData from '../data/levels.json'
 import { dailySvg, goodSvg, ICONS, placeSvg } from './art.ts'
 import { moves as movesText, say } from './i18n.ts'
 import type { Key } from './i18n.ts'
+import { menuHref } from './menu.ts'
 import { load, parse, store, write } from './store.ts'
 import type { Game, LabelMode } from './store.ts'
 import { play } from './sound.ts'
@@ -33,6 +34,7 @@ const byId = <T extends HTMLElement>(id: string): T => {
 }
 
 const saved = load()
+const allGames = menuHref(location)
 const t = (key: Key, values?: Record<string, string | number>) => say(saved.lang, key, values)
 const placeName = (place: number) => PLACES[place]?.name[saved.lang] ?? ''
 const goodName = (kind: number) => GOODS[kind]?.name[saved.lang] ?? ''
@@ -753,7 +755,7 @@ function showMenu(): void {
     ${choice('sound', t('sound'), [['off', t('off')], ['on', t('on')]], saved.sound ? 'on' : 'off')}
     ${choice('labels', t('labelMode'), [['learn', t('labelLearn')], ['always', t('labelAlways')], ['never', t('labelNever')]], saved.labels)}
     <div class="row"><button type="button" data-do="save">${t('save')}</button><button type="button" data-do="load">${t('load')}</button></div>
-    <p class="quiet">${t(store(saved) ? 'about' : 'aboutUnsaved')}</p><p class="quiet keys">${t('keys')}</p></div>`
+    <p class="quiet">${t(store(saved) ? 'about' : 'aboutUnsaved')}</p><p class="quiet keys">${t('keys')}</p></div>${allGames === null ? '' : `<footer><a class="wide" href="${allGames}">‹ ${t('allGames')}</a></footer>`}`
   if (!sheet.open) sheet.showModal()
   // The level in play is in sight when the list opens.
   sheet.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' })
