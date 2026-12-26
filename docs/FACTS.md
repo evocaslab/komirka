@@ -70,7 +70,7 @@ A dry spot with moving air, not the fridge. Not with potatoes: those like it dam
 | Good | Fact | Source |
 | --- | --- | --- |
 | Цибуля / Onion | Onions want dry air and potatoes damp air. So they do better apart. | [purdue](https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ho-125-w.html) |
-| Часник / Garlic | Garlic, like onion, wants a dry place with moving air. | [purdue](https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ho-125-w.html), [ksu](https://bookstore.ksre.ksu.edu/download/tips-for-storing-fresh-produce_MF3207) |
+| Часник / Garlic | Garlic, like onion, wants a dry place with moving air. | [ksu](https://bookstore.ksre.ksu.edu/download/tips-for-storing-fresh-produce_MF3207), [msu](https://extension.msstate.edu/publications/happyhealthy-fact-sheet-storage-tips) |
 | Гарбуз / Pumpkin | A whole pumpkin keeps two to three months in a dry place at 10–13 °C. | [purdue](https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ho-125-w.html) |
 
 ## Темно / Dark
@@ -84,15 +84,15 @@ Cool and with no light at all, but not in the fridge. ([sdsu](https://extension.
 
 ## Sources
 
-Every page was opened and its text compared with the facts on 2026-12-26.
+Every page was opened and its text compared with the facts on the date behind it.
 
-- `ucd`: Storing Fresh Fruits and Vegetables for Better Taste (UC ANR 21590), University of California, <https://homeorchard.ucanr.edu/files/115275.pdf>
-- `ksu`: Tips for Storing Fresh Produce (MF3207), Kansas State University, <https://bookstore.ksre.ksu.edu/download/tips-for-storing-fresh-produce_MF3207>
-- `ndsu`: Food Storage Guide (FN579), North Dakota State University, <https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf>
-- `purdue`: Storing Vegetables and Fruits at Home (HO-125-W), Purdue University, <https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ho-125-w.html>
-- `sdsu`: Storage Life of Vegetables, South Dakota State University, <https://extension.sdstate.edu/storage-life-vegetables>
-- `msu`: Storage Tips, Mississippi State University, <https://extension.msstate.edu/publications/happyhealthy-fact-sheet-storage-tips>
-- `msuFridge`: Refrigerator Tips (P3607), Mississippi State University, <https://extension.msstate.edu/sites/default/files/publications/P3607_HH_RefrigeratorTips_web.pdf>
-- `ohio`: Pantry Food Storage (HYG-5401), Ohio State University, <https://ohioline.osu.edu/factsheet/HYG-5401>
-- `penn`: Storing Staple Ingredients in the Kitchen, Penn State University, <https://extension.psu.edu/storing-staple-ingredients-in-the-kitchen>
-- `iowa`: Choosing the Right Crisper Drawer, Iowa State University, <https://blogs.extension.iastate.edu/answerline/2016/09/22/choosing-the-right-crisper-drawer-in-the-refrigerator>
+- `ucd`: Storing Fresh Fruits and Vegetables for Better Taste (UC ANR 21590), University of California, <https://homeorchard.ucanr.edu/files/115275.pdf>, read 2026-12-26
+- `ksu`: Tips for Storing Fresh Produce (MF3207), Kansas State University, <https://bookstore.ksre.ksu.edu/download/tips-for-storing-fresh-produce_MF3207>, read 2026-12-26
+- `ndsu`: Food Storage Guide (FN579), North Dakota State University, <https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf>, read 2026-12-26
+- `purdue`: Storing Vegetables and Fruits at Home (HO-125-W), Purdue University, <https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ho-125-w.html>, read 2026-12-26
+- `sdsu`: Storage Life of Vegetables, South Dakota State University, <https://extension.sdstate.edu/storage-life-vegetables>, read 2026-12-26
+- `msu`: Storage Tips, Mississippi State University, <https://extension.msstate.edu/publications/happyhealthy-fact-sheet-storage-tips>, read 2026-12-26
+- `msuFridge`: Refrigerator Tips (P3607), Mississippi State University, <https://extension.msstate.edu/sites/default/files/publications/P3607_HH_RefrigeratorTips_web.pdf>, read 2026-12-26
+- `ohio`: Pantry Food Storage (HYG-5401), Ohio State University, <https://ohioline.osu.edu/factsheet/HYG-5401>, read 2026-12-26
+- `penn`: Storing Staple Ingredients in the Kitchen, Penn State University, <https://extension.psu.edu/storing-staple-ingredients-in-the-kitchen>, read 2026-12-26
+- `iowa`: Choosing the Right Crisper Drawer, Iowa State University, <https://blogs.extension.iastate.edu/answerline/2016/09/22/choosing-the-right-crisper-drawer-in-the-refrigerator>, read 2026-12-26

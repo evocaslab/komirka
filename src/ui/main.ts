@@ -1,13 +1,16 @@
+import { aim, knots, learn, NO_HELP, onOwn, PACES } from '../core/adapt.ts'
+import type { Help, Pace } from '../core/adapt.ts'
 import { answer } from '../core/brain.ts'
 import type { Question, Reply } from '../core/brain.ts'
 import { apply, carried, isClosed, isDone, refusal, runLength, topPlace, usefulMoves } from '../core/rules.ts'
 import type { Board, Move, Rules } from '../core/rules.ts'
 import type { Level } from '../core/generate.ts'
 import { seeded, shuffled } from '../core/rng.ts'
-import { GOODS, PLACES, PLACE_OF, SOURCES } from '../data/goods.ts'
+import { GOODS, LANGS, PLACES, PLACE_OF, SOURCES } from '../data/goods.ts'
 import type { SourceId } from '../data/goods.ts'
 import { daily, dateKey } from '../data/daily.ts'
-import { CHAPTERS, CHAPTER_SIZE, ENDLESS } from '../data/recipes.ts'
+import { endless as nextEndless } from '../data/endless.ts'
+import { CHAPTERS, CHAPTER_SIZE } from '../data/recipes.ts'
 import levelData from '../data/levels.json'
 import { dailySvg, goodSvg, ICONS, placeSvg } from './art.ts'
 import { moves as movesText, say } from './i18n.ts'
@@ -180,23 +183,78 @@ async function openDaily(): Promise<void> {
 function leaveDaily(): void {
   const { aside } = saved
   saved.aside = null
-  if (aside === null) openLevel(nextLevel())
-  else open(aside)
+  if (aside !== null) open(aside)
+  else goOn()
 }
 
-async function openEndless(ease: number): Promise<void> {
-  const choice = ENDLESS[ease]
-  if (choice === undefined) return
-  tell(t('making'))
+/** The next level of the list, or an endless one when all of them are put away. */
+function goOn(): void {
+  const index = nextLevel()
+  if (index === null) void openEndless()
+  else openLevel(index)
+}
+
+let ahead: { readonly mark: string; readonly reply: Promise<Reply> } | null = null
+
+/** Made for this player: as tangled as the undos and hints so far suggest, with the foods that are due. */
+function makeEndless(): Promise<Reply> {
+  const mark = `${saved.count} ${saved.skill.rated} ${saved.pace}`
+  if (ahead?.mark === mark) return ahead.reply
   const seed = Math.floor(Math.random() * 2 ** 31)
-  const recipe = choice.recipes[seed % choice.recipes.length]
-  if (recipe === undefined) return
-  const reply = await ask({ ask: 'level', recipe, placeOf: PLACE_OF, seed })
+  const trace = (kind: number) => {
+    const id = GOODS[kind]?.id ?? ''
+    const seen = saved.seen[id]
+    return { right: saved.known[id] ?? 0, ago: seen === undefined ? null : saved.count - seen }
+  }
+  const recipe = nextEndless(aim(saved.skill, saved.pace, saved.gentle), trace, seeded(seed))
+  ahead = { mark, reply: ask({ ask: 'level', recipe, placeOf: PLACE_OF, seed }) }
+  return ahead.reply
+}
+
+async function openEndless(): Promise<void> {
+  if (bringing) return
+  bringing = true
+  // A level left in trouble says as much as one that was finished with help.
+  if (game.endless !== null && !isDone(rules, board()) && !onOwn(help())) rate(false)
+  tell(t('making'))
+  const reply = await makeEndless()
+  ahead = null
+  bringing = false
   if (reply.kind !== 'level') {
     tell(t('makeFailed'))
     return
   }
-  open({ index: null, endless: ease, level: reply.level, log: [], unlabelled: chooseUnlabelled(reply.level, 99) })
+  open({ index: null, endless: PACES.indexOf(saved.pace), level: reply.level, log: [], unlabelled: chooseUnlabelled(reply.level, 99) })
+}
+
+const help = (): Help => game.help ?? NO_HELP
+
+function lean(on: keyof Help): void {
+  game.help = { ...help(), [on]: help()[on] + 1 }
+}
+
+/** Moves the skill number, once a level. */
+function rate(own: boolean): void {
+  if (game.again === true) return
+  game.again = true
+  saved.skill = learn(saved.skill, knots(game.level.ease), own)
+  saved.gentle = !own
+}
+
+function slip(kind: number, right: number): void {
+  const id = GOODS[kind]?.id ?? ''
+  saved.known[id] = Math.min(right, saved.known[id] ?? 0)
+  if (!game.slips?.includes(kind)) game.slips = [...(game.slips ?? []), kind]
+}
+
+/** The words for a helper the player meets for the first time, wherever that is. */
+function newHelper(): Key | undefined {
+  const here: [Key, boolean][] = [
+    ['basket', game.level.specs.some((spec) => spec.cap < 4)],
+    ['labelled', game.level.specs.some((spec) => spec.only !== undefined)],
+    ['bags', game.level.board.some((crate) => crate.wrapped > 0)],
+  ]
+  return here.find(([key, there]) => there && !saved.met.includes(key))?.[0]
 }
 
 /** The first words of a level: only what is new in it. */
@@ -204,14 +262,12 @@ function greet(): void {
   const places = placesHere()
   const news = places.find((place) => !saved.met.includes(PLACES[place]?.id ?? ''))
   const index = game.index
+  const helper = newHelper()
   if (lesson) {
     tell(t('teachPick', { good: t('topGood') }))
-  } else if (index === CHAPTER_SIZE) {
-    tell(t('basket'))
-  } else if (index === CHAPTER_SIZE * 2) {
-    tell(t('labelled'))
-  } else if (index === CHAPTER_SIZE * 3) {
-    tell(t('bags'))
+  } else if (helper !== undefined) {
+    tell(t(helper))
+    saved.met.push(helper)
   } else if (news !== undefined && index !== 0) {
     tellPlace(news, true)
   } else if (!coloured() && saved.labels === 'learn' && !saved.met.includes('noColour')) {
@@ -316,7 +372,7 @@ function explain(move: Move, why: string): boolean {
   const good = GOODS[mixedUp]
   if (good === undefined) return false
   game.unlabelled = game.unlabelled.filter((kind) => kind !== mixedUp)
-  saved.known[good.id] = 0
+  slip(mixedUp, 0)
   tell(`<b>${good.name[saved.lang]}: ${PLACES[PLACE_OF[mixedUp] ?? 0]?.to[saved.lang]}.</b> ${good.fact[saved.lang]}`)
   store(saved)
   return true
@@ -343,6 +399,7 @@ function undo(): void {
   picked = null
   hinted = null
   game.log.pop()
+  lean('undos')
   replay()
   tell('')
   draw()
@@ -354,6 +411,7 @@ function restart(): void {
   picked = null
   hinted = null
   game.log.push(null)
+  lean('restarts')
   replay()
   tell('')
   draw()
@@ -361,7 +419,11 @@ function restart(): void {
 }
 
 function stepBack(count: number): void {
+  // The game showed how far to go, so this is one hint and no undos.
+  const before = help()
   for (let i = 0; i < count; i += 1) undo()
+  game.help = { ...before, hints: before.hints + 1 }
+  store(saved)
 }
 
 async function offerWayBack(): Promise<void> {
@@ -390,6 +452,8 @@ async function hint(): Promise<void> {
     tell(t('hintBack', { n: movesText(saved.lang, reply.back) }), { text: t('back'), run: () => stepBack(reply.back) })
   } else {
     hinted = reply.move
+    lean('hints')
+    store(saved)
     const top = board()[reply.move.from]?.goods.at(-1)
     const place = topPlace(rules, board()[reply.move.from] as Board[number])
     tell(t('hintMove', { good: `<b>${goodName(top ?? 0)}</b> (${placeName(place)})` }))
@@ -412,10 +476,15 @@ async function finish(): Promise<void> {
   }
   for (const kind of kindsIn(game.level)) {
     const id = GOODS[kind]?.id ?? ''
-    saved.known[id] = (saved.known[id] ?? 0) + 1
+    if (!game.slips?.includes(kind)) saved.known[id] = (saved.known[id] ?? 0) + 1
+    saved.seen[id] = saved.count + 1
   }
+  saved.count += 1
+  rate(onOwn(help()))
   lesson = false
   store(saved)
+  // The next one is made while the fact is read.
+  if (game.endless !== null || nextLevel() === null) void makeEndless()
   const ended = game
   await new Promise((resolve) => setTimeout(resolve, 1000))
   if (game === ended) showWon(first)
@@ -440,7 +509,8 @@ function showWon(first: boolean): void {
   const place = PLACES.find((entry) => entry.id === good.place)
   const last = game.index === LEVELS.length - 1
   const chapterEnd = game.index !== null && first && (game.index + 1) % CHAPTER_SIZE === 0
-  const extra = game.day !== undefined ? t('dailyDays', { n: saved.days.length }) : last ? t('wonAll') : chapterEnd ? t('wonChapter') : ''
+  const goesOn = last && nextLevel() === null
+  const extra = game.day !== undefined ? t('dailyDays', { n: saved.days.length }) : goesOn ? t('wonAll') : chapterEnd ? t('wonChapter') : ''
   const sheet = byId<HTMLDialogElement>('won')
   sheet.innerHTML = `
     <h2>${t('won')}</h2>
@@ -449,6 +519,8 @@ function showWon(first: boolean): void {
     <div class="row"><button type="button" data-do="again">${t('again')}</button>
     <button type="button" class="main" data-do="next" autofocus>${game.day !== undefined ? t('toLevels') : game.index === null ? t('more') : t('next')}</button></div>`
   sheet.showModal()
+  // Focus on the button scrolls a long sheet down; it is read from its first line.
+  sheet.scrollTop = 0
   // The tidy crates move up and stay in sight above the sheet.
   const covered = byId('table').getBoundingClientRect().bottom - (innerHeight - sheet.offsetHeight - 20)
   if (covered > 0) byId('table').style.marginBottom = `${covered}px`
@@ -457,10 +529,10 @@ function showWon(first: boolean): void {
 function afterWon(what: string): void {
   byId<HTMLDialogElement>('won').close()
   byId('table').style.marginBottom = ''
-  if (what === 'again') open({ ...game, log: [], unlabelled: [...game.unlabelled] })
+  if (what === 'again') open({ ...game, log: [], unlabelled: [...game.unlabelled], again: true })
   else if (game.day !== undefined) leaveDaily()
-  else if (game.endless !== null) void openEndless(game.endless)
-  else if (game.index === LEVELS.length - 1) showMenu()
+  else if (game.endless !== null) void openEndless()
+  else if (game.index === LEVELS.length - 1) goOn()
   else openLevel((game.index ?? 0) + 1)
 }
 
@@ -546,7 +618,7 @@ function draw(): void {
     game.day !== undefined
       ? `<b>${t('daily')}</b><span>${dayText(game.day)}</span>`
       : index === null
-      ? `<b>${t('endless')}</b><span>${ENDLESS[game.endless ?? 0]?.name[saved.lang]}</span>`
+      ? `<b>${t('endless')}</b><span>${t(PACES[game.endless ?? 1] ?? 'adaptive')}</span>`
       : `<b>${t('level')} ${index + 1}</b><span>${CHAPTERS[Math.floor(index / CHAPTER_SIZE)]?.[saved.lang]}</span>`
   drawPlaces(now)
   drawDaily()
@@ -669,15 +741,15 @@ function showMenu(): void {
       .join('')
     return `<h3>${name[saved.lang]}</h3><div class="levels">${buttons}</div>`
   }).join('')
-  const endless = ENDLESS.map((entry, i) => `<button type="button" data-endless="${i}">${entry.name[saved.lang]}</button>`).join('')
   sheet.innerHTML = `${sheetHead(t('title'))}<div class="scroll">
     <button type="button" class="wide" data-do="book">${ICONS.book}<span>${t('book')}</span></button>
     <div class="day"><button type="button" class="wide${saved.days.includes(today()) ? '' : ' main'}" data-do="daily">${dailySvg()}<span>${t('daily')}, ${dayText(today())}</span></button>
     <p class="quiet">${t(saved.days.includes(today()) ? 'dailyDone' : 'dailyNew')}${saved.days.length === 0 ? '' : ` ${t('dailyDays', { n: saved.days.length })}`}</p></div>
+    <div class="day"><button type="button" class="wide" data-do="endless">${ICONS.endless}<span>${t('endless')}</span></button>
+    ${choice('pace', t('pace'), PACES.map((pace) => [pace, t(pace)] as const), saved.pace)}<p class="quiet">${t('endlessNote')}</p></div>
     ${chapters}
-    <h3>${t('endless')}</h3><div class="row">${endless}</div>
     <h3>${t('settings')}</h3>
-    ${choice('lang', t('language'), [['uk', 'Українська'], ['en', 'English']], saved.lang)}
+    ${choice('lang', t('language'), [['uk', 'Українська'], ['en', 'English'], ['ru', 'Русский']], saved.lang)}
     ${choice('sound', t('sound'), [['off', t('off')], ['on', t('on')]], saved.sound ? 'on' : 'off')}
     ${choice('labels', t('labelMode'), [['learn', t('labelLearn')], ['always', t('labelAlways')], ['never', t('labelNever')]], saved.labels)}
     <div class="row"><button type="button" data-do="save">${t('save')}</button><button type="button" data-do="load">${t('load')}</button></div>
@@ -755,9 +827,10 @@ function relabel(): void {
   byId('book').setAttribute('aria-label', t('book'))
 }
 
-function nextLevel(): number {
+/** Null when every level is put away. */
+function nextLevel(): number | null {
   const index = LEVELS.findIndex((_, i) => saved.done[String(i)] === undefined)
-  return index < 0 ? 0 : index
+  return index < 0 ? null : index
 }
 
 // --- wiring -------------------------------------------------------------------------------------------------------
@@ -767,6 +840,12 @@ byId('hint').addEventListener('click', () => void hint())
 byId('restart').addEventListener('click', restart)
 byId('labels').addEventListener('click', () => {
   peek = !peek
+  if (peek && !celebrating) {
+    // Labels were needed: these foods come back sooner.
+    const open = board().flatMap((crate, index) => (isClosed(rules, board(), index) ? [] : crate.goods))
+    for (const kind of game.unlabelled) if (open.includes(kind)) slip(kind, 1)
+    store(saved)
+  }
   draw()
 })
 byId('menu').addEventListener('click', showMenu)
@@ -788,14 +867,14 @@ document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return
   const button = event.target.closest<HTMLElement>('dialog button')
   if (button === null) return
-  const { level, endless } = button.dataset
+  const { level } = button.dataset
   const what = button.dataset['do']
   if (level !== undefined) {
     closeSheets()
     openLevel(Number(level))
-  } else if (endless !== undefined) {
+  } else if (what === 'endless') {
     closeSheets()
-    void openEndless(Number(endless))
+    void openEndless()
   } else if (what === 'close') button.closest('dialog')?.close()
   else if (what === 'next' || what === 'again') afterWon(what)
   else if (what === 'daily') {
@@ -814,12 +893,13 @@ byId('menu-sheet').addEventListener('change', (event) => {
     saved.sound = value === 'on'
     play('close', saved.sound)
   }
+  if (name === 'pace') saved.pace = value as Pace
   if (name === 'labels') {
     saved.labels = value as LabelMode
     game.unlabelled = chooseUnlabelled(game.level, game.index ?? (game.day === undefined ? 99 : CHAPTER_SIZE))
   }
   if (name === 'lang') {
-    saved.lang = value === 'en' ? 'en' : 'uk'
+    saved.lang = LANGS.find((lang) => lang === value) ?? 'uk'
     relabel()
     tell('')
     showMenu()
@@ -863,7 +943,7 @@ function resume(): void {
   } catch {
     saved.game = null
   }
-  openLevel(nextLevel())
+  openLevel(nextLevel() ?? LEVELS.length - 1)
 }
 
 /** The offline copy is an extra: where a frame refuses it, the game plays on without. */

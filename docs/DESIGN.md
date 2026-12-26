@@ -1,6 +1,6 @@
 # Design
 
-Komirka (Комірка: a small storeroom, and also a cell of a grid) is a working name. A web search on 2026-12-26 found no
+Komirka (Комірка: a small storeroom, and also a cell of a grid; in Russian "Кладовка") is a working name. A web search on 2026-12-26 found no
 game or app called Komirka; domains and trade marks were not checked.
 
 ## What adults love in sorting games, and what spoils them
@@ -59,12 +59,37 @@ rise to a peak in the sixth level and rest in the seventh. A test holds the orde
 player needs at most about four times as many tries, and every seventh level is won carelessly at least 7 times in 10.
 These are measures of the puzzle, not of people: nobody's win rate is behind them yet.
 
+## Endless levels that fit
+
+After level 42 the endless ones follow by themselves; the menu opens them from the first day. `src/core/adapt.ts` keeps
+one number on the device: the *knots* (doublings of careless failures, log2 of 1/ease) this player gets through on their
+own every second time. "On their own" means no hint, no restart and at most three undos, because trying a move and taking
+it back is thinking. After each level the number moves by the difference between what happened and what was expected, as
+in a chess rating. **Time is never looked at.** The next level aims at a share of levels put away on one's own: calm
+88 %, adaptive 75 %, hard 55 %. After a level that took help the next aims at 92 %, whatever the setting.
+
+`tests/players.ts` plays real endless levels as players who foresee a dead end 2, 6 or 9 times in 10. Three runs of
+60 levels each, levels 21 to 60, share put away on their own (and mean knots of the levels):
+
+| Player | Calm | Adaptive | Hard |
+| --- | --- | --- | --- |
+| weak | 89 % (0.7) | 83 % (0.9) | 68 % (1.9) |
+| middle | 93 % (1.4) | 80 % (2.0) | 68 % (2.5) |
+| strong | 96 % (1.5) | 82 % (2.5) | 76 % (3.8) |
+
+A test holds the adaptive column between 65 and 88 % and the order of the knots. These players are a model; real ones
+get tired, guess and learn.
+
+**Foods come back by need.** A food that was mixed up, or whose label was called for, is due in the next level; every
+level in which it went right doubles its rest, up to 32 levels. The places and foods of an endless level are chosen by
+what is most due. The player sees no score for it.
+
 ## What gets dull after a week, and the answer
 
 | Dull | Answer now | Answer later |
 | --- | --- | --- |
 | All goods are known | Labels fade, then "play from memory" | More packs: first aid kit, seeds and sowing months, history in time order |
-| The same puzzle again | Three helpers that change the plan; endless levels in three measures of tangle | A new helper with each pack |
+| The same puzzle again | Three helpers that change the plan; endless levels that follow the player | A new helper with each pack |
 | No reason to come today | The shopping of the day: made from the date, the same for everybody, one fact, a plain count of days | |
 | Nothing to show for it | The handbook, and a sheet to print for the fridge door | Packs the player makes: own words, own places |
 | Too easy or too hard | All levels are open from the start | Tune the chapters when people have played them |
@@ -78,5 +103,5 @@ No streaks, no daily duty, nothing locked. After each chapter the game says it i
 - `src/ui`: drawing, words, saving. The solver runs in a worker.
 
 Nothing is loaded at run time. For building: `esbuild` (one file out of many, without a framework) and `typescript` (type
-checks). The shared UI library is not used: it is built on Vuetify, which alone is heavier than this whole game.
-The pouring rule is known from many games and from our own earlier one; the code here is new.
+checks). No component library is used: a common one alone is heavier than this whole game.
+The pouring rule is known from many games; the code here is new.

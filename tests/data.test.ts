@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { START } from '../src/core/adapt.ts'
 import type { Level } from '../src/core/generate.ts'
 import { apply, isClosed, isDone } from '../src/core/rules.ts'
 import type { Board, Rules } from '../src/core/rules.ts'
 import { answer } from '../src/core/brain.ts'
 import { solve } from '../src/core/solver.ts'
-import { GOODS, PLACES, PLACE_OF, SOURCES } from '../src/data/goods.ts'
+import { GOODS, LANGS, PLACES, PLACE_OF, SOURCES } from '../src/data/goods.ts'
 import { daily, dateKey } from '../src/data/daily.ts'
-import { CHAPTERS, CHAPTER_SIZE, ENDLESS, RECIPES } from '../src/data/recipes.ts'
+import { CHAPTERS, CHAPTER_SIZE, RECIPES } from '../src/data/recipes.ts'
 import { GOOD_ART, PLACE_ART } from '../src/ui/art.ts'
+import { moves, TEXT } from '../src/ui/i18n.ts'
 import { parse } from '../src/ui/store.ts'
 
 const levels = JSON.parse(readFileSync(new URL('../src/data/levels.json', import.meta.url), 'utf8')) as Level[]
@@ -64,16 +66,6 @@ test('the hint leads from the start of a hard level to its end', () => {
   assert.ok(isDone(rules, past.at(-1)!))
 })
 
-test('endless levels of every ease are made and solvable', () => {
-  for (const { recipes } of ENDLESS) {
-    for (const [i, recipe] of recipes.entries()) {
-      const reply = answer({ ask: 'level', recipe, placeOf: PLACE_OF, seed: 900 + i })
-      assert.ok(reply.kind === 'level')
-      assert.equal(solve(rulesOf(reply.level), reply.level.board, 100_000, 3).kind, 'solved')
-    }
-  }
-})
-
 test('400 days of shopping: solvable, repeatable, with the good of the day in it', () => {
   const facts = new Set<number>()
   let slowest = 0
@@ -97,14 +89,42 @@ test('400 days of shopping: solvable, repeatable, with the good of the day in it
   assert.equal(dateKey(new Date(2027, 0, 5, 23, 59)), '2027-01-05')
 })
 
-test('every good has a picture, two languages, a fact and a source', () => {
+test('every good has a picture, a fact and a source', () => {
   for (const good of GOODS) {
     assert.ok(GOOD_ART[good.id], good.id)
     assert.ok(good.sources.length > 0 && good.sources.every((id) => id in SOURCES), good.id)
-    for (const text of [good.name, good.fact, PLACES[PLACE_OF[GOODS.indexOf(good)]!]!.to]) assert.ok(text.uk.length > 0 && text.en.length > 0)
-    assert.match(good.fact.uk, /[іїєґа-я]/)
   }
   for (const place of PLACES) assert.ok(PLACE_ART[place.id] && place.sources.length > 0)
+})
+
+/** Letters that only one of the languages has: they give away a text that was copied and not translated. */
+const FOREIGN = { uk: /[ыэъёa-z]/i, ru: /[іїєґ’]/i, en: /[а-яіїєґё]/i }
+/** Keyboard keys are Latin in every language. */
+const plain = (text: string) => text.replace(/\{\w+\}|\bEnter\b|\b[UHLR]\b|°C/g, '')
+
+test('every text is there in every language, in its own letters', () => {
+  const texts: [string, Readonly<Record<string, string>>][] = [
+    ...GOODS.flatMap((good): [string, Record<string, string>][] => [[`${good.id} name`, good.name], [`${good.id} fact`, good.fact]]),
+    ...PLACES.flatMap((place): [string, Record<string, string>][] => [[`${place.id} name`, place.name], [`${place.id} to`, place.to], [`${place.id} why`, place.why]]),
+    ...CHAPTERS.map((name, i): [string, Record<string, string>] => [`chapter ${i + 1}`, name]),
+    ...Object.keys(TEXT.uk).map((key): [string, Record<string, string>] => [key, Object.fromEntries(LANGS.map((lang) => [lang, TEXT[lang][key as keyof typeof TEXT.uk]]))]),
+  ]
+  assert.ok(texts.length > 150)
+  for (const [what, text] of texts) {
+    const blanks = (lang: string) => (text[lang]?.match(/\{\w+\}/g) ?? []).sort()
+    for (const lang of LANGS) {
+      assert.ok((text[lang] ?? '').trim().length > 0, `${what}: no ${lang}`)
+      assert.doesNotMatch(plain(text[lang] ?? ''), FOREIGN[lang], `${what}: ${lang}`)
+      assert.deepEqual(blanks(lang), blanks('uk'), `${what}: ${lang}`)
+    }
+  }
+})
+
+test('numbers of moves have the right form', () => {
+  const forms = (lang: (typeof LANGS)[number]) => [1, 2, 5, 11, 12, 21, 22, 25, 111].map((n) => moves(lang, n)).join(', ')
+  assert.equal(forms('uk'), '1 хід, 2 ходи, 5 ходів, 11 ходів, 12 ходів, 21 хід, 22 ходи, 25 ходів, 111 ходів')
+  assert.equal(forms('ru'), '1 ход, 2 хода, 5 ходов, 11 ходов, 12 ходов, 21 ход, 22 хода, 25 ходов, 111 ходов')
+  assert.equal(forms('en'), '1 move, 2 moves, 5 moves, 11 moves, 12 moves, 21 moves, 22 moves, 25 moves, 111 moves')
 })
 
 test('the facts page is up to date', async () => {
@@ -122,4 +142,8 @@ test('a damaged save is refused, a good one is kept', () => {
   const withGame = (kind: number) => parse(JSON.stringify({ v: 1, done: {}, known: {}, game: game(kind) }))
   assert.ok(withGame(0)?.game)
   assert.equal(withGame(999)?.game, null)
+  // A save from before the skill number starts in the middle; a broken number does too.
+  assert.deepEqual(parse(text)?.skill, START)
+  assert.deepEqual(parse(JSON.stringify({ v: 1, done: {}, known: {}, skill: { at: 'x', rated: 1 } }))?.skill, START)
+  assert.equal(parse(JSON.stringify({ v: 1, lang: 'ru', done: {}, known: {} }))?.lang, 'ru')
 })

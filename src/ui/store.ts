@@ -1,13 +1,15 @@
+import { NO_HELP, PACES, START } from '../core/adapt.ts'
+import type { Help, Pace, Skill } from '../core/adapt.ts'
 import type { Level } from '../core/generate.ts'
 import type { Move } from '../core/rules.ts'
-import { GOODS } from '../data/goods.ts'
+import { GOODS, LANGS } from '../data/goods.ts'
 import type { Lang } from '../data/goods.ts'
 import { isDateKey } from '../data/daily.ts'
 
 export type LabelMode = 'learn' | 'always' | 'never'
 
 export interface Game {
-  /** A level of the list, or an endless one with its ease. */
+  /** A level of the list, or an endless one with the number of its pace. */
   readonly index: number | null
   readonly endless: number | null
   /** The date of a shopping of the day. */
@@ -17,6 +19,11 @@ export interface Game {
   log: (Move | null)[]
   /** Kinds that lie there without a label. */
   unlabelled: number[]
+  /** What the player leaned on here; a level played again is not counted. */
+  help?: Help
+  again?: boolean
+  /** Kinds that were mixed up here, or whose label was needed. */
+  slips?: number[]
 }
 
 export interface Saved {
@@ -31,6 +38,13 @@ export interface Saved {
   /** Good → how often its fact was shown after a level. */
   told: Record<string, number>
   met: string[]
+  pace: Pace
+  skill: Skill
+  /** The last level took help, so the next endless one is gentler. */
+  gentle: boolean
+  /** Levels put away so far, and for every good the count at which it was last there. */
+  count: number
+  seen: Record<string, number>
   /** Dates whose shopping was put away. Only counted, never a chain that can break. */
   days: string[]
   game: Game | null
@@ -42,8 +56,8 @@ export interface Saved {
 const KEY = 'komirka'
 
 export function fresh(): Saved {
-  const lang: Lang = /^(uk|ru|be)/.test(navigator.language) ? 'uk' : 'en'
-  return { v: 1, lang, sound: false, labels: 'learn', done: {}, known: {}, told: {}, met: [], days: [], game: null, today: null, aside: null }
+  const lang: Lang = /^ru/.test(navigator.language) ? 'ru' : /^(uk|be)/.test(navigator.language) ? 'uk' : 'en'
+  return { v: 1, lang, sound: false, labels: 'learn', done: {}, known: {}, told: {}, met: [], pace: 'adaptive', skill: START, gentle: false, count: 0, seen: {}, days: [], game: null, today: null, aside: null }
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -65,13 +79,18 @@ export function parse(text: string): Saved | null {
   const labels = raw['labels']
   return {
     v: 1,
-    lang: raw['lang'] === 'en' ? 'en' : 'uk',
+    lang: LANGS.find((lang) => lang === raw['lang']) ?? 'uk',
     sound: raw['sound'] === true,
     labels: labels === 'always' || labels === 'never' ? labels : 'learn',
     done: raw['done'],
     known: raw['known'],
     told: isCounts(raw['told']) ? raw['told'] : {},
     met,
+    pace: PACES.find((pace) => pace === raw['pace']) ?? 'adaptive',
+    skill: isSkill(raw['skill']) ? raw['skill'] : START,
+    gentle: raw['gentle'] === true,
+    count: isCount(raw['count']) ? raw['count'] : 0,
+    seen: isCounts(raw['seen']) ? raw['seen'] : {},
     days: Array.isArray(raw['days']) ? [...new Set(raw['days'].filter(isDateKey))] : [],
     game: isGame(raw['game']) ? raw['game'] : null,
     today: isGame(raw['today']) ? raw['today'] : null,
@@ -79,9 +98,17 @@ export function parse(text: string): Saved | null {
   }
 }
 
+const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0
+
+const isSkill = (value: unknown): value is Skill =>
+  isObject(value) && typeof value['at'] === 'number' && Math.abs(value['at']) < 20 && isCount(value['rated'])
+
 function isGame(value: unknown): value is Game {
   if (!isObject(value) || !Array.isArray(value['log']) || !Array.isArray(value['unlabelled'])) return false
   if (value['day'] !== undefined && !isDateKey(value['day'])) return false
+  const { help, slips } = value
+  if (help !== undefined && !(isCounts(help) && Object.keys(NO_HELP).every((key) => key in help))) return false
+  if (slips !== undefined && !Array.isArray(slips)) return false
   const level = value['level']
   if (!isObject(level) || !Array.isArray(level['specs']) || !Array.isArray(level['board'])) return false
   return (

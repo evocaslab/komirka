@@ -3,12 +3,12 @@ import { goodIndex, kindsOf, placeIndex } from './goods.ts'
 import type { PlaceId, Text } from './goods.ts'
 
 export const CHAPTERS: readonly Text[] = [
-  { uk: 'Перші покупки', en: 'First shopping' },
-  { uk: 'Малий кошик', en: 'The small basket' },
-  { uk: 'Підписані ящики', en: 'Labelled crates' },
-  { uk: 'Паперові пакунки', en: 'Paper bags' },
-  { uk: 'Базарний день', en: 'Market day' },
-  { uk: 'Запаси на зиму', en: 'Winter stores' },
+  { uk: 'Перші покупки', en: 'First shopping', ru: 'Первые покупки' },
+  { uk: 'Малий кошик', en: 'The small basket', ru: 'Малая корзинка' },
+  { uk: 'Підписані ящики', en: 'Labelled crates', ru: 'Подписанные ящики' },
+  { uk: 'Паперові пакунки', en: 'Paper bags', ru: 'Бумажные пакеты' },
+  { uk: 'Базарний день', en: 'Market day', ru: 'Базарный день' },
+  { uk: 'Запаси на зиму', en: 'Winter stores', ru: 'Запасы на зиму' },
 ]
 export const CHAPTER_SIZE = 7
 
@@ -89,35 +89,4 @@ export const RECIPES: readonly Recipe[] = [
   recipe('counter:2 cold veg:2 dark airy', 1, [0.06, 0.2], { baskets: 1, bagged: 2 }),
   recipe('counter cupboard cold fruit veg airy dark', 1, [0.05, 0.08], { baskets: 1 }),
   recipe('counter cupboard cold fruit veg airy dark', 3, [0.6, 1]),
-]
-
-/** Endless levels made on the device: the player picks how tangled, the seed picks the rest. */
-export const ENDLESS: readonly { readonly name: Text; readonly recipes: readonly Recipe[] }[] = [
-  {
-    name: { uk: 'Спокійно', en: 'Calm' },
-    recipes: [
-      recipe('counter cold fruit veg', 2, [0.6, 1]),
-      recipe('cupboard:2 airy dark', 2, [0.6, 1]),
-      recipe('fruit:2 veg counter', 2, [0.6, 1]),
-      recipe('dark airy cold cupboard', 2, [0.6, 1]),
-    ],
-  },
-  {
-    name: { uk: 'З роздумом', en: 'Thoughtful' },
-    recipes: [
-      recipe('counter cold fruit veg airy', 2, [0.2, 0.5]),
-      recipe('cupboard dark veg counter:2', 1, [0.15, 0.45], { baskets: 1 }),
-      recipe('fruit airy dark cold', 1, [0.2, 0.5], { labelled: 1 }),
-      recipe('counter cupboard veg dark fruit', 2, [0.2, 0.5], { bagged: 2 }),
-    ],
-  },
-  {
-    name: { uk: 'Заплутано', en: 'Tangled' },
-    recipes: [
-      recipe('counter cupboard cold fruit veg airy', 1, [0.03, 0.2], { baskets: 1 }),
-      recipe('counter cold fruit veg airy dark', 1, [0.03, 0.2], { baskets: 1 }),
-      recipe('cupboard cold fruit veg airy dark', 0, [0.03, 0.2], { labelled: 2, baskets: 1 }),
-      recipe('counter cupboard fruit veg dark cold', 1, [0.03, 0.2], { bagged: 2, baskets: 1 }),
-    ],
-  },
 ]

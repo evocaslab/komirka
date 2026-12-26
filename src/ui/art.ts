@@ -120,6 +120,7 @@ export const ICONS = {
   restart: icon('<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v4.500h-4.500"/>'),
   menu: icon('<path d="M4 6h16M4 12h16M4 18h16"/>'),
   close: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
+  endless: icon('<path d="M12 12c-2-3-4-4.500-6-4.500a4.500 4.500 0 0 0 0 9c2 0 4-1.500 6-4.500s4-4.500 6-4.500a4.500 4.500 0 0 1 0 9c-2 0-4-1.500-6-4.500z"/>'),
   book: icon('<path d="M5 4h14v16H5zM5 12h14M9 8h2M9 16h2"/>'),
 }
 

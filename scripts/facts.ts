@@ -3,6 +3,9 @@ import { writeFileSync } from 'node:fs'
 import { GOODS, PLACES, SOURCES } from '../src/data/goods.ts'
 import type { SourceId } from '../src/data/goods.ts'
 
+/** The day all sources were last opened and compared with the facts. */
+const READ = '2026-12-26'
+
 const cite = (ids: readonly SourceId[]) => ids.map((id) => `[${id}](${SOURCES[id].url})`).join(', ')
 
 export function page(): string {
@@ -20,7 +23,7 @@ export function page(): string {
       ...goods,
     ].join('\n')
   })
-  const sources = Object.entries(SOURCES).map(([id, source]) => `- \`${id}\`: ${source.title}, <${source.url}>`)
+  const sources = Object.entries(SOURCES).map(([id, source]) => `- \`${id}\`: ${source.title}, <${source.url}>, read ${READ}`)
   return [
     '# Facts and their sources',
     '',
@@ -32,7 +35,7 @@ export function page(): string {
     '',
     '## Sources',
     '',
-    'Every page was opened and its text compared with the facts on 2026-12-26.',
+    'Every page was opened and its text compared with the facts on the date behind it.',
     '',
     ...sources,
     '',

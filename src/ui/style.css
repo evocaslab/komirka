@@ -5,14 +5,15 @@
   --ink: #3b2c1e;
   --quiet: #6b5844;
   --paper: #fffaf0;
-  --line: #d9c7a8;
+  --line: #8f7452;
   --wood: #b98552;
   --wood-dark: #8d5f36;
   --wood-light: #d3a26d;
   --inside: #6e4a2c;
   --main: #2f6b4f;
   --main-ink: #fff;
-  --glow: #1f7ae0;
+  --glow: #1565c8;
+  --font-title: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Noto Serif', Georgia, serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -21,7 +22,7 @@
     --ink: #f4e8d6;
     --quiet: #c9b79f;
     --paper: #3a322a;
-    --line: #5b4d3f;
+    --line: #8f7a63;
     --wood: #8f643b;
     --wood-dark: #5f4025;
     --wood-light: #a97a4c;
@@ -158,7 +159,7 @@ dialog[open] { display: flex; flex-direction: column; animation: rise .22s ease-
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 dialog::backdrop { background: #0005; }
 dialog header { display: flex; align-items: center; padding: 8px 8px 4px 18px; }
-dialog h2 { flex: 1; margin: 0; font-size: 1.313rem; }
+dialog h2 { flex: 1; margin: 0; font-family: var(--font-title); font-size: 1.313rem; }
 dialog h3 { margin: 18px 0 8px; font-size: 1rem; }
 .scroll { overflow-y: auto; padding: 0 18px 22px; overscroll-behavior: contain; }
 .quiet { color: var(--quiet); font-size: 0.906rem; margin: 4px 0 12px; }
@@ -178,6 +179,7 @@ dialog footer { padding: 8px 18px 14px; display: flex; }
 .fact b { font-size: 1.12rem; }
 .day { margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; }
 .day p { margin: 8px 0 0; }
+.day fieldset { margin: 12px 0 0; }
 .levels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .levels button { min-height: 46px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: none; position: relative; }
 .levels .done { background: var(--main); color: var(--main-ink); border-color: transparent; }
@@ -213,7 +215,8 @@ ol.cites li { margin: 6px 0; }
   #words, .row, #tools { flex-wrap: wrap; }
   #tools button { flex: 1 0 40%; }
   .levels { grid-template-columns: repeat(4, 1fr); }
-  .fact { flex-wrap: wrap; }
+  .fact, #book-sheet li { flex-wrap: wrap; }
+  dialog p { overflow-wrap: anywhere; hyphens: auto; }
   #menu { margin-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -74,6 +74,11 @@ const uk = {
   picked: 'Піднято: {goods}',
   done: 'пройдено',
   keys: 'Клавіші: стрілки й Enter, 1–9 і 0 для ящиків, U назад, H підказка, L мітки, R спочатку.',
+  pace: 'Наскільки заплутано',
+  calm: 'спокійно',
+  adaptive: 'під мене',
+  hard: 'складніше',
+  endlessNote: 'Щоразу нові покупки. «Під мене» зважає на скасування й підказки, але ніколи на час.',
 }
 
 export type Key = keyof typeof uk
@@ -152,17 +157,105 @@ const en: Record<Key, string> = {
   picked: 'Picked up: {goods}',
   done: 'done',
   keys: 'Keys: arrows and Enter, 1–9 and 0 for crates, U undo, H hint, L labels, R restart.',
+  pace: 'How tangled',
+  calm: 'calm',
+  adaptive: 'fits me',
+  hard: 'harder',
+  endlessNote: 'New shopping every time. “Fits me” looks at undos and hints, never at the clock.',
 }
 
-const TEXT: Record<Lang, Record<Key, string>> = { uk, en }
+const ru: Record<Key, string> = {
+  title: 'Кладовка',
+  level: 'Уровень',
+  endless: 'Без конца',
+  undo: 'Назад',
+  hint: 'Подсказка',
+  labels: 'Метки',
+  restart: 'Сначала',
+  menu: 'Меню',
+  close: 'Закрыть',
+  book: 'Что где хранить',
+  teachPick: 'Коснитесь подсвеченного ящика, и {good} поднимется.',
+  teachPut: 'Теперь коснитесь ящика, куда положить.',
+  teachGoal: 'Складывайте вместе то, что дома хранят в одном месте. Полный ящик закроется.',
+  newPlace: 'Новое место: {place}. {why}',
+  basket: 'В малую корзинку входят два продукта. Это временное место: в конце она должна быть пустой.',
+  labelled: 'Подписанный ящик берёт только своё.',
+  bags: 'Что в пакете, видно, когда он окажется сверху.',
+  noLabels: 'На некоторых продуктах нет метки: вы их уже знаете. Забыли? Есть кнопка «Метки».',
+  noColour: 'Теперь цвет не подсказывает: смотрите, что это за продукт. Знак в углу поможет.',
+  topGood: 'верхний продукт',
+  daily: 'Покупки дня',
+  dailyNew: 'Одинаковые для всех сегодня. Каждый день один полезный совет.',
+  dailyDone: 'Сегодняшние уже разложены. Завтра будут новые.',
+  dailyDays: 'Дней, когда вы разложили покупки дня: {n}.',
+  toLevels: 'К уровням',
+  onlyFor: 'Этот ящик подписан: {place}.',
+  noRoom: 'Здесь уже полно.',
+  notSame: 'Их хранят в разных местах.',
+  hintMove: 'Попробуйте так: {good}. Нажмите «Подсказка» ещё раз, и игра сделает этот ход.',
+  hintBack: 'Отсюда до конца уже не дойти. Отступите на {n}, и путь снова есть.',
+  hintWait: 'Думаю…',
+  hintNone: 'Здесь я пути не вижу. Попробуйте вернуться на несколько ходов.',
+  stuck: 'Дальше ходов нет. Отступите на {n}, и путь снова есть.',
+  back: 'Отступить',
+  won: 'Всё на месте',
+  wonChapter: 'Раздел разложен. Хорошее место, чтобы отдохнуть.',
+  wonAll: 'Все уровни разложены. Дальше уровни без конца: каждый раз новый.',
+  next: 'Дальше',
+  again: 'Ещё раз этот',
+  more: 'Ещё один',
+  making: 'Приношу новые покупки…',
+  makeFailed: 'Не получилось составить уровень. Попробуйте ещё раз.',
+  settings: 'Настройки',
+  language: 'Язык',
+  sound: 'Звук',
+  on: 'включён',
+  off: 'выключен',
+  labelMode: 'Метки мест',
+  labelLearn: 'исчезают, когда выучу',
+  labelAlways: 'всегда',
+  labelNever: 'играть по памяти',
+  save: 'Сохранить прогресс в файл',
+  load: 'Открыть файл с прогрессом',
+  loadBad: 'Это не файл из этой игры.',
+  loaded: 'Прогресс открыт.',
+  about: 'Без рекламы, без учётных записей, без слежки. Всё хранится только на этом устройстве.',
+  aboutUnsaved: 'Без рекламы, без учётных записей, без слежки. Здесь браузер не даёт сохранять, поэтому прогресс пропадёт, когда закроете игру. Сохраните его в файл.',
+  print: 'Напечатать на холодильник',
+  sources: 'Откуда это известно',
+  bookNote: 'Один ящик в холодильнике? Держите в нём овощи, а фрукты положите на полку. Нарезанные овощи и фрукты всегда в холод.',
+  crate: 'Ящик {n}',
+  basketName: 'Малая корзинка {n}',
+  crateOnly: 'только {place}',
+  crateEmpty: 'пустой',
+  crateClosed: 'закрыт, {place}',
+  fromTop: 'сверху вниз: {goods}',
+  bag: 'пакет',
+  noLabel: 'без метки',
+  picked: 'Поднято: {goods}',
+  done: 'пройдено',
+  keys: 'Клавиши: стрелки и Enter, 1–9 и 0 для ящиков, U назад, H подсказка, L метки, R сначала.',
+  pace: 'Насколько запутанно',
+  calm: 'спокойно',
+  adaptive: 'под меня',
+  hard: 'сложнее',
+  endlessNote: 'Каждый раз новые покупки. «Под меня» следит за отменами и подсказками, но никогда за временем.',
+}
+
+export const TEXT: Record<Lang, Record<Key, string>> = { uk, en, ru }
 
 export function say(lang: Lang, key: Key, values: Readonly<Record<string, string | number>> = {}): string {
   return TEXT[lang][key].replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''))
 }
 
+const MOVES: Record<Lang, Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }> = {
+  uk: { one: 'хід', few: 'ходи', other: 'ходів' },
+  en: { one: 'move', other: 'moves' },
+  ru: { one: 'ход', few: 'хода', other: 'ходов' },
+}
+
 /** "на 1 хід", "на 3 ходи", "на 5 ходів". */
 export function moves(lang: Lang, n: number): string {
-  if (lang === 'en') return n === 1 ? '1 move' : `${n} moves`
-  const form = new Intl.PluralRules('uk').select(n)
-  return `${n} ${form === 'one' ? 'хід' : form === 'few' ? 'ходи' : 'ходів'}`
+  return `${n} ${MOVES[lang][new Intl.PluralRules(lang).select(n)] ?? MOVES[lang].other}`
 }
