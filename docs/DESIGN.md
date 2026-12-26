@@ -43,7 +43,9 @@ What we take: one rule, no clock, every full crate an event, real things, a hint
 - They go onto a good of the same place or into an empty crate. A full crate of one place closes.
 - New things come one a chapter: small basket, labelled crate, paper bags. Each is only a small change of the same rule.
 - Every place has a colour, a mark and a word.
-- **Labels fade.** A good put right in three levels may come without its label. Then the player has to remember. A wrong
+- **The food has to be read.** Two levels show the places by colour. From the third on all goods lie on one calm colour,
+  with the small sign of their place; a good in the hand is named in words. A closed crate gets its colour back.
+- **Labels fade.** A good put right in two levels may come without its label. Then the player has to remember. A wrong
   join costs nothing: the good gets its label back, and the line under the board says where it is kept and why. A button
   shows all labels at any time; a setting keeps them on for ever or hides them all. Recalling something keeps it in
   memory better than reading it again ([Roediger and Karpicke 2006](https://pubmed.ncbi.nlm.nih.gov/16507066/)); that
@@ -63,6 +65,7 @@ These are measures of the puzzle, not of people: nobody's win rate is behind the
 | --- | --- | --- |
 | All goods are known | Labels fade, then "play from memory" | More packs: first aid kit, seeds and sowing months, history in time order |
 | The same puzzle again | Three helpers that change the plan; endless levels in three measures of tangle | A new helper with each pack |
+| No reason to come today | The shopping of the day: made from the date, the same for everybody, one fact, a plain count of days | |
 | Nothing to show for it | The handbook, and a sheet to print for the fridge door | Packs the player makes: own words, own places |
 | Too easy or too hard | All levels are open from the start | Tune the chapters when people have played them |
 

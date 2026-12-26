@@ -124,5 +124,8 @@ export const ICONS = {
 }
 
 export const goodSvg = (id: string): string => `<svg viewBox="0 0 48 48" aria-hidden="true">${GOOD_ART[id] ?? ''}</svg>`
+const BAG_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12.500H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/></svg>'
+export const dailySvg = (): string => BAG_ICON
 export const placeSvg = (id: string): string =>
   `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${PLACE_ART[id] ?? ''}</svg>`

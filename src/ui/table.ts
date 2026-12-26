@@ -9,6 +9,8 @@ export interface ChipView {
   readonly kind: number
   readonly wrapped: boolean
   readonly labelled: boolean
+  /** In the colour of its place. */
+  readonly tinted: boolean
 }
 
 export interface TableView {
@@ -144,7 +146,7 @@ export class Table {
       this.chipNodes.set(chip.id, node)
       this.root.append(node)
     }
-    const look = chip.wrapped ? 'bag' : `${chip.kind}${chip.labelled ? '' : '?'}`
+    const look = chip.wrapped ? 'bag' : `${chip.kind}${chip.labelled ? '' : '?'}${chip.tinted ? '+' : ''}`
     if (node.dataset['look'] === look) return
     const opened = node.dataset['look'] === 'bag'
     node.dataset['look'] = look
@@ -156,7 +158,7 @@ export class Table {
       node.innerHTML = `<div class="face"><svg viewBox="0 0 48 48" aria-hidden="true">${BAG_ART}</svg></div>`
       return
     }
-    node.className = `chip ${chip.labelled ? `p-${place.id}` : 'plain'}${opened ? ' opened' : ''}`
+    node.className = `chip ${chip.labelled ? `p-${place.id}${chip.tinted ? '' : ' neutral'}` : 'plain'}${opened ? ' opened' : ''}`
     node.innerHTML = `<div class="face">${goodSvg(good.id)}<i>${chip.labelled ? placeSvg(place.id) : '?'}</i></div>`
   }
 

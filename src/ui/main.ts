@@ -6,9 +6,10 @@ import type { Level } from '../core/generate.ts'
 import { seeded, shuffled } from '../core/rng.ts'
 import { GOODS, PLACES, PLACE_OF, SOURCES } from '../data/goods.ts'
 import type { SourceId } from '../data/goods.ts'
+import { daily, dateKey } from '../data/daily.ts'
 import { CHAPTERS, CHAPTER_SIZE, ENDLESS } from '../data/recipes.ts'
 import levelData from '../data/levels.json'
-import { goodSvg, ICONS, placeSvg } from './art.ts'
+import { dailySvg, goodSvg, ICONS, placeSvg } from './art.ts'
 import { moves as movesText, say } from './i18n.ts'
 import type { Key } from './i18n.ts'
 import { load, parse, store } from './store.ts'
@@ -18,7 +19,9 @@ import { Table } from './table.ts'
 
 const LEVELS = levelData as unknown as readonly Level[]
 /** A good loses its label after it was put right in this many levels. */
-const KNOWN_AFTER = 3
+const KNOWN_AFTER = 2
+/** The first levels show the places by colour too; after them the food itself has to be read. */
+const COLOURED = 2
 
 const byId = <T extends HTMLElement>(id: string): T => {
   const node = document.getElementById(id)
@@ -111,6 +114,7 @@ function open(next: Game): void {
   game = next
   rules = { specs: game.level.specs, placeOf: PLACE_OF }
   saved.game = game
+  if (game.day !== undefined) saved.today = game
   picked = null
   peek = false
   hinted = null
@@ -131,18 +135,53 @@ function kindsIn(level: Level): number[] {
   return [...new Set(level.board.flatMap((crate) => crate.goods))]
 }
 
-/** Two or three goods the player knows well come without a label, so that there is something to remember. */
+/** Some goods the player knows well come without a label, so that there is something to remember. */
 function chooseUnlabelled(level: Level, place: number): number[] {
   if (saved.labels === 'never') return kindsIn(level)
-  if (saved.labels === 'always' || place < CHAPTER_SIZE - 1) return []
+  if (saved.labels === 'always' || place < COLOURED) return []
   const known = kindsIn(level).filter((kind) => (saved.known[GOODS[kind]?.id ?? ''] ?? 0) >= KNOWN_AFTER)
-  return shuffled(seeded(level.seed), known).slice(0, place < CHAPTER_SIZE * 4 ? 2 : 3)
+  const most = place < CHAPTER_SIZE ? 2 : place < CHAPTER_SIZE * 4 ? 4 : Math.ceil(kindsIn(level).length / 2)
+  return shuffled(seeded(level.seed), known).slice(0, most)
 }
 
 function openLevel(index: number): void {
   const level = LEVELS[index]
   if (level === undefined) return
   open({ index, endless: null, level, log: [], unlabelled: chooseUnlabelled(level, index) })
+}
+
+const today = () => dateKey(new Date())
+let bringing = false
+
+/** Goes on with today's shopping or brings it in; the level in play waits beside it. */
+async function openDaily(): Promise<void> {
+  if (bringing) return
+  const date = today()
+  const left = game.day === undefined ? game : saved.aside
+  if (saved.today?.day === date) {
+    saved.aside = left
+    if (saved.today !== game || isDone(rules, board())) open(saved.today)
+    return
+  }
+  bringing = true
+  tell(t('making'))
+  const { recipe, seed } = daily(date)
+  const reply = await ask({ ask: 'level', recipe, placeOf: PLACE_OF, seed })
+  bringing = false
+  if (reply.kind !== 'level') {
+    tell(t('makeFailed'))
+    return
+  }
+  saved.aside = left
+  open({ index: null, endless: null, day: date, level: reply.level, log: [], unlabelled: chooseUnlabelled(reply.level, CHAPTER_SIZE) })
+}
+
+/** After the day's shopping: back to the level that was left, or to the next one. */
+function leaveDaily(): void {
+  const { aside } = saved
+  saved.aside = null
+  if (aside === null) openLevel(nextLevel())
+  else open(aside)
 }
 
 async function openEndless(ease: number): Promise<void> {
@@ -166,7 +205,7 @@ function greet(): void {
   const news = places.find((place) => !saved.met.includes(PLACES[place]?.id ?? ''))
   const index = game.index
   if (lesson) {
-    tell(t('teachPick', { good: '' }))
+    tell(t('teachPick', { good: t('topGood') }))
   } else if (index === CHAPTER_SIZE) {
     tell(t('basket'))
   } else if (index === CHAPTER_SIZE * 2) {
@@ -175,6 +214,9 @@ function greet(): void {
     tell(t('bags'))
   } else if (news !== undefined && index !== 0) {
     tellPlace(news, true)
+  } else if (!coloured() && saved.labels === 'learn' && !saved.met.includes('noColour')) {
+    tell(t('noColour'))
+    saved.met.push('noColour')
   } else if (game.unlabelled.length > 0 && saved.labels === 'learn' && !saved.met.includes('unlabelled')) {
     tell(t('noLabels'))
     saved.met.push('unlabelled')
@@ -220,14 +262,22 @@ function pick(crate: number): void {
   const goods = board()[crate]?.goods ?? []
   const count = runLength(rules, board()[crate] ?? { goods: [], wrapped: 0 })
   if (lesson) tell(t('teachPut'))
+  else name(goods.slice(-count))
   announce(t('picked', { goods: goods.slice(-count).map(goodName).join(', ') }))
   draw()
+}
+
+/** The food in the hand, by name: the picture is small, the word is sure. */
+function name(kinds: readonly number[]): void {
+  if (!coloured()) tell(`<b>${[...new Set(kinds)].map(goodName).join(', ')}</b>`)
 }
 
 function grab(crate: number): number {
   if (!canPick(crate)) return 0
   picked = null
-  return runLength(rules, board()[crate] as Board[number])
+  const count = runLength(rules, board()[crate] as Board[number])
+  if (!lesson) name(board()[crate]?.goods.slice(-count) ?? [])
+  return count
 }
 
 function drop(from: number, to: number | null): void {
@@ -267,7 +317,7 @@ function explain(move: Move, why: string): boolean {
   if (good === undefined) return false
   game.unlabelled = game.unlabelled.filter((kind) => kind !== mixedUp)
   saved.known[good.id] = 0
-  tell(`<b>${good.name[saved.lang]}: ${placeName(PLACE_OF[mixedUp] ?? 0)}.</b> ${good.fact[saved.lang]}`)
+  tell(`<b>${good.name[saved.lang]}: ${PLACES[PLACE_OF[mixedUp] ?? 0]?.to[saved.lang]}.</b> ${good.fact[saved.lang]}`)
   store(saved)
   return true
 }
@@ -353,6 +403,8 @@ async function finish(): Promise<void> {
   celebrating = true
   play('done', saved.sound)
   const count = past.length - 1
+  if (game.day !== undefined && !saved.days.includes(game.day)) saved.days.push(game.day)
+  drawDaily()
   const first = game.index !== null && saved.done[String(game.index)] === undefined
   if (game.index !== null) {
     const key = String(game.index)
@@ -366,36 +418,36 @@ async function finish(): Promise<void> {
   store(saved)
   const ended = game
   await new Promise((resolve) => setTimeout(resolve, 1000))
-  if (game === ended) showWon(count, first)
+  if (game === ended) showWon(first)
 }
 
-/** One fact a level: about the good of this level that was shown least. */
+/** One fact a level: the one of the day, or about the good of this level that was shown least. */
 function factOfLevel(): number {
   const kinds = kindsIn(game.level)
   const told = (kind: number) => saved.told[GOODS[kind]?.id ?? ''] ?? 0
-  const kind = kinds.reduce((best, next) => (told(next) < told(best) ? next : best), kinds[0] ?? 0)
+  const kind =
+    game.day !== undefined
+      ? daily(game.day).good
+      : kinds.reduce((best, next) => (told(next) < told(best) ? next : best), kinds[0] ?? 0)
   saved.told[GOODS[kind]?.id ?? ''] = told(kind) + 1
   store(saved)
   return kind
 }
 
-function showWon(count: number, first: boolean): void {
+function showWon(first: boolean): void {
   const good = GOODS[factOfLevel()]
   if (good === undefined) return
   const place = PLACES.find((entry) => entry.id === good.place)
-  const { par } = game.level
-  const best = count <= par && game.level.shortest
   const last = game.index === LEVELS.length - 1
   const chapterEnd = game.index !== null && first && (game.index + 1) % CHAPTER_SIZE === 0
-  const extra = last ? t('wonAll') : chapterEnd ? t('wonChapter') : ''
+  const extra = game.day !== undefined ? t('dailyDays', { n: saved.days.length }) : last ? t('wonAll') : chapterEnd ? t('wonChapter') : ''
   const sheet = byId<HTMLDialogElement>('won')
   sheet.innerHTML = `
     <h2>${t('won')}</h2>
-    <p class="quiet">${best ? t('wonBest', { n: count }) : t('wonMoves', { n: count, best: Math.min(par, count) })}</p>
-    <div class="fact p-${good.place}">${goodSvg(good.id)}<p><b>${good.name[saved.lang]}: ${place?.name[saved.lang]}</b><br>${good.fact[saved.lang]}</p></div>
-    ${extra === '' ? '' : `<p>${extra}</p>`}
+    <div class="fact p-${good.place}">${goodSvg(good.id)}<p><b>${good.name[saved.lang]}: ${place?.to[saved.lang]}</b><br>${good.fact[saved.lang]}</p></div>
+    ${extra === '' ? '' : `<p class="quiet">${extra}</p>`}
     <div class="row"><button type="button" data-do="again">${t('again')}</button>
-    <button type="button" class="main" data-do="next" autofocus>${game.index === null ? t('more') : t('next')}</button></div>`
+    <button type="button" class="main" data-do="next" autofocus>${game.day !== undefined ? t('toLevels') : game.index === null ? t('more') : t('next')}</button></div>`
   sheet.showModal()
   // The tidy crates move up and stay in sight above the sheet.
   const covered = byId('table').getBoundingClientRect().bottom - (innerHeight - sheet.offsetHeight - 20)
@@ -406,6 +458,7 @@ function afterWon(what: string): void {
   byId<HTMLDialogElement>('won').close()
   byId('table').style.marginBottom = ''
   if (what === 'again') open({ ...game, log: [], unlabelled: [...game.unlabelled] })
+  else if (game.day !== undefined) leaveDaily()
   else if (game.endless !== null) void openEndless(game.endless)
   else if (game.index === LEVELS.length - 1) showMenu()
   else openLevel((game.index ?? 0) + 1)
@@ -454,6 +507,9 @@ function speak(index: number): string {
   return `${name}${only}, ${t('fromTop', { goods: goods.reverse().join(', ') })}`
 }
 
+/** Whether goods lie there in the colours of their places. */
+const coloured = () => peek || saved.labels === 'always' || (saved.labels === 'learn' && game.index !== null && game.index < COLOURED)
+
 const isLabelled = (kind: number) => peek || !game.unlabelled.includes(kind)
 
 function draw(): void {
@@ -471,6 +527,7 @@ function draw(): void {
             kind,
             wrapped: at < crate.wrapped,
             labelled: closed || isLabelled(kind),
+            tinted: closed || coloured(),
           })),
         }
       }),
@@ -486,15 +543,28 @@ function draw(): void {
 
   const index = game.index
   byId('name').innerHTML =
-    index === null
+    game.day !== undefined
+      ? `<b>${t('daily')}</b><span>${dayText(game.day)}</span>`
+      : index === null
       ? `<b>${t('endless')}</b><span>${ENDLESS[game.endless ?? 0]?.name[saved.lang]}</span>`
       : `<b>${t('level')} ${index + 1}</b><span>${CHAPTERS[Math.floor(index / CHAPTER_SIZE)]?.[saved.lang]}</span>`
   drawPlaces(now)
+  drawDaily()
   byId<HTMLButtonElement>('undo').disabled = game.log.length === 0
   byId<HTMLButtonElement>('restart').disabled = past.length < 2
   const labels = byId<HTMLButtonElement>('labels')
-  labels.disabled = game.unlabelled.length === 0
+  labels.disabled = !peek && coloured() && game.unlabelled.length === 0
   labels.setAttribute('aria-pressed', String(peek))
+}
+
+const dayText = (date: string) =>
+  new Intl.DateTimeFormat(saved.lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(date))
+
+/** A dot says that today's shopping is still there; it asks for nothing. */
+function drawDaily(): void {
+  const fresh = !saved.days.includes(today())
+  byId('daily').classList.toggle('new', fresh)
+  byId('daily').setAttribute('aria-label', `${t('daily')}. ${t(fresh ? 'dailyNew' : 'dailyDone')}`)
 }
 
 function lessonPick(): number[] {
@@ -524,7 +594,7 @@ async function lead(): Promise<void> {
     return
   }
   lessonMove = reply.move
-  if (game.log.length === 0) tell(t('teachPick', { good: `<b>${goodName(board()[reply.move.from]?.goods.at(-1) ?? 0)}</b>` }))
+  if (game.log.length === 0) tell(t('teachPick', { good: `<b>${goodName(board()[reply.move.from]?.goods.at(-1) ?? 0).toLowerCase()}</b>` }))
   table.glow(picked === null ? [reply.move.from] : lessonPut(picked))
 }
 
@@ -602,6 +672,8 @@ function showMenu(): void {
   const endless = ENDLESS.map((entry, i) => `<button type="button" data-endless="${i}">${entry.name[saved.lang]}</button>`).join('')
   sheet.innerHTML = `${sheetHead(t('title'))}<div class="scroll">
     <button type="button" class="wide" data-do="book">${ICONS.book}<span>${t('book')}</span></button>
+    <div class="day"><button type="button" class="wide${saved.days.includes(today()) ? '' : ' main'}" data-do="daily">${dailySvg()}<span>${t('daily')}, ${dayText(today())}</span></button>
+    <p class="quiet">${t(saved.days.includes(today()) ? 'dailyDone' : 'dailyNew')}${saved.days.length === 0 ? '' : ` ${t('dailyDays', { n: saved.days.length })}`}</p></div>
     ${chapters}
     <h3>${t('endless')}</h3><div class="row">${endless}</div>
     <h3>${t('settings')}</h3>
@@ -678,6 +750,7 @@ function relabel(): void {
   for (const id of ['undo', 'hint', 'labels', 'restart'] as const) byId(id).innerHTML = `${ICONS[id]}<span>${t(id)}</span>`
   byId('menu').innerHTML = ICONS.menu
   byId('menu').setAttribute('aria-label', t('menu'))
+  byId('daily').innerHTML = dailySvg()
   byId('book').innerHTML = ICONS.book
   byId('book').setAttribute('aria-label', t('book'))
 }
@@ -698,6 +771,11 @@ byId('labels').addEventListener('click', () => {
 })
 byId('menu').addEventListener('click', showMenu)
 byId('book').addEventListener('click', showBook)
+byId('daily').addEventListener('click', () => {
+  if (!celebrating) void openDaily()
+})
+// A page left open overnight sees the new day.
+document.addEventListener('visibilitychange', drawDaily)
 byId('words').addEventListener('click', (event) => {
   if (event.target instanceof HTMLButtonElement) act?.()
 })
@@ -720,7 +798,10 @@ document.addEventListener('click', (event) => {
     void openEndless(Number(endless))
   } else if (what === 'close') button.closest('dialog')?.close()
   else if (what === 'next' || what === 'again') afterWon(what)
-  else if (what === 'book') showBook()
+  else if (what === 'daily') {
+    closeSheets()
+    void openDaily()
+  } else if (what === 'book') showBook()
   else if (what === 'print') print()
   else if (what === 'save') saveFile()
   else if (what === 'load') loadFile()
@@ -735,7 +816,7 @@ byId('menu-sheet').addEventListener('change', (event) => {
   }
   if (name === 'labels') {
     saved.labels = value as LabelMode
-    game.unlabelled = chooseUnlabelled(game.level, game.index ?? 99)
+    game.unlabelled = chooseUnlabelled(game.level, game.index ?? (game.day === undefined ? 99 : CHAPTER_SIZE))
   }
   if (name === 'lang') {
     saved.lang = value === 'en' ? 'en' : 'uk'
@@ -765,7 +846,7 @@ document.addEventListener('keydown', (event) => {
   if (event.code === 'KeyU' || event.code === 'KeyZ') undo()
   else if (event.code === 'KeyH') void hint()
   else if (event.code === 'KeyR') restart()
-  else if (event.code === 'KeyL' && game.unlabelled.length > 0) byId('labels').click()
+  else if (event.code === 'KeyL') byId('labels').click()
   else if (event.key === 'Escape' && picked !== null) {
     picked = null
     draw()

@@ -12,6 +12,8 @@ export interface Place {
   readonly id: PlaceId
   /** Two words at most: it stands on a label. */
   readonly name: Text
+  /** Goes after the name of a good: "Milk: in the fridge". */
+  readonly to: Text
   readonly why: Text
   readonly sources: readonly SourceId[]
 }
@@ -73,8 +75,9 @@ export const PLACES: readonly Place[] = [
   {
     id: 'counter',
     name: { uk: 'Стіл', en: 'Counter' },
+    to: { uk: 'на стіл', en: 'on the counter' },
     why: {
-      uk: 'Кімнатне тепло, але не пряме сонце. Холод псує тут смак або не дає достигнути.',
+      uk: 'Кімнатне тепло, але не пряме сонце. У холоді ці продукти втрачають смак або не дозрівають.',
       en: 'Room warmth, but not direct sun. The cold spoils their taste or stops them ripening.',
     },
     sources: ['ucd'],
@@ -82,6 +85,7 @@ export const PLACES: readonly Place[] = [
   {
     id: 'cupboard',
     name: { uk: 'Шафа', en: 'Pantry' },
+    to: { uk: 'у шафу', en: 'in the pantry' },
     why: {
       uk: 'Прохолодна шафа, подалі від плити. Усе щільно закрите.',
       en: 'A cool cupboard away from the cooker. Everything tightly closed.',
@@ -91,6 +95,7 @@ export const PLACES: readonly Place[] = [
   {
     id: 'cold',
     name: { uk: 'Холод', en: 'Fridge' },
+    to: { uk: 'у холодильник', en: 'in the fridge' },
     why: {
       uk: 'Полиця холодильника, ближче до задньої стінки: там найхолодніше.',
       en: 'A fridge shelf, towards the back: it is coldest there.',
@@ -100,6 +105,7 @@ export const PLACES: readonly Place[] = [
   {
     id: 'fruit',
     name: { uk: 'Фрукти', en: 'Fruit' },
+    to: { uk: 'у шухляду для фруктів', en: 'in the fruit drawer' },
     why: {
       uk: 'Окрема шухляда холодильника. Фрукти виділяють етилен, газ, від якого овочі псуються швидше.',
       en: 'Its own drawer in the fridge. Fruit gives off ethylene, a gas that makes vegetables spoil sooner.',
@@ -109,6 +115,7 @@ export const PLACES: readonly Place[] = [
   {
     id: 'veg',
     name: { uk: 'Овочі', en: 'Veg' },
+    to: { uk: 'у шухляду для овочів', en: 'in the vegetable drawer' },
     why: {
       uk: 'Друга шухляда холодильника, волога: тут не в’яне те, що швидко втрачає воду.',
       en: 'The other fridge drawer, a humid one: things that lose water quickly do not wilt here.',
@@ -118,6 +125,7 @@ export const PLACES: readonly Place[] = [
   {
     id: 'airy',
     name: { uk: 'Сухо', en: 'Dry' },
+    to: { uk: 'у сухе місце', en: 'in a dry, airy spot' },
     why: {
       uk: 'Сухе місце, де ходить повітря, без холодильника. Не разом із картоплею: вона любить вологіше.',
       en: 'A dry spot with moving air, not the fridge. Not with potatoes: those like it damper.',
@@ -127,6 +135,7 @@ export const PLACES: readonly Place[] = [
   {
     id: 'dark',
     name: { uk: 'Темно', en: 'Dark' },
+    to: { uk: 'у темне прохолодне місце', en: 'in a cool, dark spot' },
     why: {
       uk: 'Прохолодно й зовсім без світла, але не в холодильнику.',
       en: 'Cool and with no light at all, but not in the fridge.',
@@ -161,7 +170,7 @@ export const GOODS: readonly Good[] = [
     place: 'counter',
     name: { uk: 'Кавун', en: 'Watermelon' },
     fact: {
-      uk: 'Цілий кавун за понад три дні в холодильнику втрачає смак і колір. А розрізаний одразу ставте в холод.',
+      uk: 'Якщо цілий кавун лежить у холодильнику довше трьох днів, він втрачає смак і колір. Розрізаний одразу ставте в холод.',
       en: 'A whole one loses flavour and colour after three days in the fridge. Once cut, it goes in the cold at once.',
     },
     sources: ['ucd'],
@@ -171,7 +180,7 @@ export const GOODS: readonly Good[] = [
     place: 'counter',
     name: { uk: 'Диня', en: 'Melon' },
     fact: {
-      uk: 'Ціла диня лежить на столі. Розрізаній уже місце в холодильнику.',
+      uk: 'Ціла диня лежить на столі, а розрізану ставте в холодильник.',
       en: 'A whole melon stays on the counter. A cut one belongs in the fridge.',
     },
     sources: ['ksu'],
@@ -201,7 +210,7 @@ export const GOODS: readonly Good[] = [
     place: 'cupboard',
     name: { uk: 'Борошно', en: 'Flour' },
     fact: {
-      uk: 'Відкрите біле борошно в закритій банці стоїть 6–8 місяців. Цільнозернове краще тримати в холодильнику.',
+      uk: 'Відкрите біле борошно в закритій банці зберігається 6–8 місяців. Цільнозернове краще тримати в холодильнику.',
       en: 'Opened white flour keeps 6–8 months in a closed jar. Wholegrain flour is better in the fridge.',
     },
     sources: ['ndsu', 'penn'],
@@ -211,7 +220,7 @@ export const GOODS: readonly Good[] = [
     place: 'cupboard',
     name: { uk: 'Рис', en: 'Rice' },
     fact: {
-      uk: 'Білий рис у щільно закритій банці стоїть до двох років.',
+      uk: 'Білий рис у щільно закритій банці зберігається до двох років.',
       en: 'White rice in a tightly closed jar keeps for up to two years.',
     },
     sources: ['ohio'],
@@ -231,7 +240,7 @@ export const GOODS: readonly Good[] = [
     place: 'cupboard',
     name: { uk: 'Цукор', en: 'Sugar' },
     fact: {
-      uk: 'Цукор у щільно закритій банці може стояти скільки завгодно.',
+      uk: 'Цукор у щільно закритій банці може зберігатися скільки завгодно.',
       en: 'Sugar in an airtight jar lasts indefinitely.',
     },
     sources: ['ohio'],
@@ -381,7 +390,7 @@ export const GOODS: readonly Good[] = [
     place: 'airy',
     name: { uk: 'Цибуля', en: 'Onion' },
     fact: {
-      uk: 'Цибулі треба сухе повітря, а картоплі вологе. Тому їм добре нарізно.',
+      uk: 'Цибулі треба сухе повітря, а картоплі вологе. Тому тримайте їх окремо.',
       en: 'Onions want dry air and potatoes damp air. So they do better apart.',
     },
     sources: ['purdue'],

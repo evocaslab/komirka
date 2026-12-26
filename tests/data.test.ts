@@ -7,6 +7,7 @@ import type { Board, Rules } from '../src/core/rules.ts'
 import { answer } from '../src/core/brain.ts'
 import { solve } from '../src/core/solver.ts'
 import { GOODS, PLACES, PLACE_OF, SOURCES } from '../src/data/goods.ts'
+import { daily, dateKey } from '../src/data/daily.ts'
 import { CHAPTERS, CHAPTER_SIZE, ENDLESS, RECIPES } from '../src/data/recipes.ts'
 import { GOOD_ART, PLACE_ART } from '../src/ui/art.ts'
 import { parse } from '../src/ui/store.ts'
@@ -73,11 +74,34 @@ test('endless levels of every ease are made and solvable', () => {
   }
 })
 
+test('400 days of shopping: solvable, repeatable, with the good of the day in it', () => {
+  const facts = new Set<number>()
+  let slowest = 0
+  for (let i = 0; i < 400; i += 1) {
+    const date = new Date(Date.UTC(2026, 11, 26 + i)).toISOString().slice(0, 10)
+    const { recipe, seed, good } = daily(date)
+    const began = performance.now()
+    const reply = answer({ ask: 'level', recipe, placeOf: PLACE_OF, seed })
+    slowest = Math.max(slowest, performance.now() - began)
+    assert.ok(reply.kind === 'level', date)
+    const rules = rulesOf(reply.level)
+    let board = reply.level.board
+    for (const move of solve(rules, board, 100_000, 3).moves) board = apply(rules, board, move)
+    assert.ok(isDone(rules, board), date)
+    assert.ok(reply.level.board.some((crate) => crate.goods.includes(good)), date)
+    if (i % 40 === 0) assert.deepEqual(answer({ ask: 'level', recipe, placeOf: PLACE_OF, seed }), reply)
+    if (i < GOODS.length) facts.add(good)
+  }
+  assert.equal(facts.size, GOODS.length)
+  console.log(`slowest day: ${Math.round(slowest)} ms`)
+  assert.equal(dateKey(new Date(2027, 0, 5, 23, 59)), '2027-01-05')
+})
+
 test('every good has a picture, two languages, a fact and a source', () => {
   for (const good of GOODS) {
     assert.ok(GOOD_ART[good.id], good.id)
     assert.ok(good.sources.length > 0 && good.sources.every((id) => id in SOURCES), good.id)
-    for (const text of [good.name, good.fact]) assert.ok(text.uk.length > 0 && text.en.length > 0)
+    for (const text of [good.name, good.fact, PLACES[PLACE_OF[GOODS.indexOf(good)]!]!.to]) assert.ok(text.uk.length > 0 && text.en.length > 0)
     assert.match(good.fact.uk, /[іїєґа-я]/)
   }
   for (const place of PLACES) assert.ok(PLACE_ART[place.id] && place.sources.length > 0)

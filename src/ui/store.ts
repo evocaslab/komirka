@@ -2,6 +2,7 @@ import type { Level } from '../core/generate.ts'
 import type { Move } from '../core/rules.ts'
 import { GOODS } from '../data/goods.ts'
 import type { Lang } from '../data/goods.ts'
+import { isDateKey } from '../data/daily.ts'
 
 export type LabelMode = 'learn' | 'always' | 'never'
 
@@ -9,6 +10,8 @@ export interface Game {
   /** A level of the list, or an endless one with its ease. */
   readonly index: number | null
   readonly endless: number | null
+  /** The date of a shopping of the day. */
+  readonly day?: string
   readonly level: Level
   /** Every move so far; null is a restart, so that it can be undone too. */
   log: (Move | null)[]
@@ -28,14 +31,19 @@ export interface Saved {
   /** Good → how often its fact was shown after a level. */
   told: Record<string, number>
   met: string[]
+  /** Dates whose shopping was put away. Only counted, never a chain that can break. */
+  days: string[]
   game: Game | null
+  /** The latest shopping of the day, and the level left for it. */
+  today: Game | null
+  aside: Game | null
 }
 
 const KEY = 'komirka'
 
 export function fresh(): Saved {
   const lang: Lang = /^(uk|ru|be)/.test(navigator.language) ? 'uk' : 'en'
-  return { v: 1, lang, sound: false, labels: 'learn', done: {}, known: {}, told: {}, met: [], game: null }
+  return { v: 1, lang, sound: false, labels: 'learn', done: {}, known: {}, told: {}, met: [], days: [], game: null, today: null, aside: null }
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -64,12 +72,16 @@ export function parse(text: string): Saved | null {
     known: raw['known'],
     told: isCounts(raw['told']) ? raw['told'] : {},
     met,
+    days: Array.isArray(raw['days']) ? [...new Set(raw['days'].filter(isDateKey))] : [],
     game: isGame(raw['game']) ? raw['game'] : null,
+    today: isGame(raw['today']) ? raw['today'] : null,
+    aside: isGame(raw['aside']) ? raw['aside'] : null,
   }
 }
 
 function isGame(value: unknown): value is Game {
   if (!isObject(value) || !Array.isArray(value['log']) || !Array.isArray(value['unlabelled'])) return false
+  if (value['day'] !== undefined && !isDateKey(value['day'])) return false
   const level = value['level']
   if (!isObject(level) || !Array.isArray(level['specs']) || !Array.isArray(level['board'])) return false
   return (
