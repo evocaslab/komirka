@@ -121,6 +121,7 @@ function open(next: Game): void {
   saved.game = game
   if (game.day !== undefined) saved.today = game
   picked = null
+  announce('')
   peek = false
   hinted = null
   celebrating = false
@@ -307,7 +308,7 @@ function tap(crate: number): void {
     return
   }
   if (picked === crate) {
-    picked = null
+    putBack()
     draw()
     return
   }
@@ -325,6 +326,17 @@ function pick(crate: number): void {
   draw()
 }
 
+/** Goods are in the hand no more: the word for the ear says where they went. */
+function announcePut(crate: number, goods: readonly number[]): void {
+  announce(t('put', { crate: crateName(crate), goods: goods.map(goodName).join(', ') }))
+}
+
+function putBack(): void {
+  const crate = picked === null ? undefined : board()[picked]
+  if (picked !== null && crate !== undefined) announcePut(picked, crate.goods.slice(-runLength(rules, crate)))
+  picked = null
+}
+
 /** The food in the hand, by name: the picture is small, the word is sure. */
 function name(kinds: readonly number[]): void {
   if (!coloured()) tell(`<b>${[...new Set(kinds)].map(goodName).join(', ')}</b>`)
@@ -333,6 +345,7 @@ function name(kinds: readonly number[]): void {
 function grab(crate: number): number {
   if (!canPick(crate)) return 0
   picked = null
+  announce('')
   const count = runLength(rules, board()[crate] as Board[number])
   if (!lesson) name(board()[crate]?.goods.slice(-count) ?? [])
   return count
@@ -350,7 +363,7 @@ function tryMove(move: Move, tapped: boolean): void {
     return
   }
   const explained = explain(move, why)
-  picked = null
+  putBack()
   if (!explained && tapped && canPick(move.to)) {
     // Tapping another crate that does not fit simply means "this one instead".
     pick(move.to)
@@ -385,6 +398,7 @@ function make(move: Move): void {
   hinted = null
   game.log.push(move)
   const before = board()
+  announcePut(move.to, before[move.from]?.goods.slice(-carried(rules, before, move)) ?? [])
   replay()
   const closes = isClosed(rules, board(), move.to) && !isClosed(rules, before, move.to)
   play(closes ? 'close' : 'put', saved.sound)
@@ -399,6 +413,7 @@ function make(move: Move): void {
 function undo(): void {
   if (game.log.length === 0 || celebrating) return
   picked = null
+  announce('')
   hinted = null
   game.log.pop()
   lean('undos')
@@ -411,6 +426,7 @@ function undo(): void {
 function restart(): void {
   if (past.length < 2 || celebrating) return
   picked = null
+  announce('')
   hinted = null
   game.log.push(null)
   lean('restarts')
@@ -441,7 +457,7 @@ async function hint(): Promise<void> {
     make(hinted)
     return
   }
-  picked = null
+  putBack()
   draw()
   const mark = game.log.length
   const patience = setTimeout(() => tell(t('hintWait')), 250)
@@ -566,11 +582,13 @@ function sparkle(crate: number): void {
 
 // --- drawing ------------------------------------------------------------------------------------------------------
 
+const crateName = (index: number): string => t((rules.specs[index]?.cap ?? 4) < 4 ? 'basketName' : 'crate', { n: index + 1 })
+
 function speak(index: number): string {
   const crate = board()[index]
   const spec = rules.specs[index]
   if (crate === undefined || spec === undefined) return ''
-  const name = t(spec.cap < 4 ? 'basketName' : 'crate', { n: index + 1 })
+  const name = crateName(index)
   const only = spec.only === undefined ? '' : `, ${t('crateOnly', { place: placeName(spec.only) })}`
   if (isClosed(rules, board(), index)) return `${name}: ${t('crateClosed', { place: placeName(topPlace(rules, crate)) })}`
   if (crate.goods.length === 0) return `${name}${only}: ${t('crateEmpty')}`
@@ -919,6 +937,7 @@ byId('won').addEventListener('cancel', (event) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]') !== null) return
+  if (table.arrow(event)) return
   const digit = '1234567890'.indexOf(event.key)
   if (event.key.length === 1 && digit >= 0 && digit < rules.specs.length) {
     table.focus(digit)
@@ -931,7 +950,7 @@ document.addEventListener('keydown', (event) => {
   else if (event.code === 'KeyR') restart()
   else if (event.code === 'KeyL') byId('labels').click()
   else if (event.key === 'Escape' && picked !== null) {
-    picked = null
+    putBack()
     draw()
   }
 })
