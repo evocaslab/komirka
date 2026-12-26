@@ -1,5 +1,7 @@
 # Komirka / Комірка
 
+**Play:** <https://games.evocaslab.com/komirka/>
+
 **English** · [Українською](#українською)
 
 A calm sorting game. Shopping lies mixed up in crates; put together what is kept in the same place at home. While you
