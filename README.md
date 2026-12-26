@@ -14,6 +14,8 @@ play you learn where food really keeps best, and you can print that as a sheet f
 - Works offline, on a small phone, with touch, mouse or keyboard. Ukrainian, English and Russian.
 - Every fact names its source, with the date it was read: [docs/FACTS.md](docs/FACTS.md).
 
+Status: beta. It can be played from start to end; texts and difficulty may still change.
+
 ## Privacy
 
 Nothing leaves your device. The game has no accounts, ads, analytics or cookies, and sends no data anywhere. Progress is
@@ -21,7 +23,7 @@ kept in the browser's own storage on the device; clearing the site data deletes 
 Whoever hosts the page sees an ordinary request for its files, as with any website. The links to sources open other
 sites, which have their own rules.
 
-## Work on it
+## Quick start
 
 Node 24 or newer and pnpm.
 
@@ -40,6 +42,12 @@ pnpm players  # simulated players on endless levels
 
 Komirka is made with AI agents: they wrote the code, the texts and the drawings under a person's direction. The rules,
 the levels and the texts are held by tests. How and why it is made this way: [docs/DESIGN.md](docs/DESIGN.md).
+
+## More
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): where things are and what keeps them whole.
+- [What it promises](docs/user-stories.md), with the test for each promise, and [why](docs/decisions/) it is built so.
+- [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md).
 
 ## License
 

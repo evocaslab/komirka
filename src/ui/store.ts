@@ -112,8 +112,12 @@ const isCount = (value: unknown): value is number => typeof value === 'number' &
 const isSkill = (value: unknown): value is Skill =>
   isObject(value) && typeof value['at'] === 'number' && Math.abs(value['at']) < 20 && isCount(value['rated'])
 
+/** The number of a level or of a pace. The page shows it, so a text in its place must not pass. */
+const isPlace = (value: unknown): boolean => value === null || (Number.isInteger(value) && Number(value) >= 0)
+
 function isGame(value: unknown): value is Game {
   if (!isObject(value) || !Array.isArray(value['log']) || !Array.isArray(value['unlabelled'])) return false
+  if (!isPlace(value['index']) || !isPlace(value['endless'])) return false
   if (value['day'] !== undefined && !isDateKey(value['day'])) return false
   const { help, slips } = value
   if (help !== undefined && !(isCounts(help) && Object.keys(NO_HELP).every((key) => key in help))) return false

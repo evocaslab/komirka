@@ -158,6 +158,10 @@ test('a damaged save is refused, a good one is kept', () => {
   const withGame = (kind: number) => parse(JSON.stringify({ v: 1, done: {}, known: {}, game: game(kind) }))
   assert.ok(withGame(0)?.game)
   assert.equal(withGame(999)?.game, null)
+  // The number of the level goes into the page: a file from a stranger must not put markup there.
+  for (const index of ['<img src=x>', -1, 1.5, {}]) {
+    assert.equal(parse(JSON.stringify({ v: 1, done: {}, known: {}, game: { ...game(0), index } }))?.game, null)
+  }
   // A save from before the skill number starts in the middle; a broken number does too.
   assert.deepEqual(parse(text)?.skill, START)
   assert.deepEqual(parse(JSON.stringify({ v: 1, done: {}, known: {}, skill: { at: 'x', rated: 1 } }))?.skill, START)
