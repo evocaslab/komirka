@@ -32,7 +32,7 @@ export function page(): string {
     '',
     '## Sources',
     '',
-    'Read on 2026-12-26. `ucdCarrot` and `ucdBroccoli` were read only as search extracts (the site refused the page).',
+    'Every page was opened and its text compared with the facts on 2026-12-26.',
     '',
     ...sources,
     '',

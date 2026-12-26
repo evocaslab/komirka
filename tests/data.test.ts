@@ -36,6 +36,20 @@ for (const [index, level] of levels.entries()) {
   })
 }
 
+/** How many careless games one win takes, in doublings: 0 is a walk, 4 is one win in sixteen. */
+const knots = (level: Level) => Math.log2(1 / level.ease)
+
+test('difficulty climbs without a jump, and a rest follows every peak', () => {
+  for (const [index, level] of levels.entries()) {
+    const before = levels[index - 1]
+    if (before !== undefined) assert.ok(knots(level) - knots(before) <= 2.1, `level ${index + 1} jumps`)
+    const at = index % CHAPTER_SIZE
+    const chapter = levels.slice(index - at, index - at + CHAPTER_SIZE)
+    if (at === CHAPTER_SIZE - 2) assert.equal(knots(level), Math.max(...chapter.map(knots)), `level ${index + 1} is the peak`)
+    if (at === CHAPTER_SIZE - 1) assert.ok(level.ease >= 0.7, `level ${index + 1} is a rest`)
+  }
+})
+
 test('the hint leads from the start of a hard level to its end', () => {
   const level = levels[40]
   assert.ok(level)
@@ -80,4 +94,8 @@ test('a damaged save is refused, a good one is kept', () => {
   const text = JSON.stringify({ v: 1, lang: 'uk', done: { 0: 6 }, known: {}, game: { log: 'x' } })
   assert.equal(parse(text)?.done['0'], 6)
   assert.equal(parse(text)?.game, null)
+  const game = (kind: number) => ({ index: 0, endless: null, level: { specs: [{ cap: 4 }], board: [{ goods: [kind], wrapped: 0 }] }, log: [], unlabelled: [] })
+  const withGame = (kind: number) => parse(JSON.stringify({ v: 1, done: {}, known: {}, game: game(kind) }))
+  assert.ok(withGame(0)?.game)
+  assert.equal(withGame(999)?.game, null)
 })

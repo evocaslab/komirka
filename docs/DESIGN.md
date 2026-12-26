@@ -53,7 +53,8 @@ What we take: one rule, no clock, every full crate an event, real things, a hint
 
 `carelessWins` plays a level 300 times without a plan and counts how often it gets through; that share is the `ease` of
 the level. The solver (best-first search) proves a way exists and, for all 42 levels, that no shorter one does. Chapters
-rise to a peak in the sixth level (from 0.54 in chapter one to 0.01 in chapter six) and rest in the seventh.
+rise to a peak in the sixth level and rest in the seventh. A test holds the order: from one level to the next, a careless
+player needs at most about four times as many tries, and every seventh level is won carelessly at least 7 times in 10.
 These are measures of the puzzle, not of people: nobody's win rate is behind them yet.
 
 ## What gets dull after a week, and the answer

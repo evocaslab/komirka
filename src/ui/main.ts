@@ -1,3 +1,4 @@
+import { answer } from '../core/brain.ts'
 import type { Question, Reply } from '../core/brain.ts'
 import { apply, carried, isClosed, isDone, refusal, runLength, topPlace, usefulMoves } from '../core/rules.ts'
 import type { Board, Move, Rules } from '../core/rules.ts'
@@ -32,18 +33,40 @@ const goodName = (kind: number) => GOODS[kind]?.name[saved.lang] ?? ''
 
 // --- thinking beside the page -------------------------------------------------------------------------------------
 
-const worker = new Worker('worker.js')
-const waiting = new Map<number, (reply: Reply) => void>()
+const waiting = new Map<number, { question: Question; resolve: (reply: Reply) => void }>()
 let asked = 0
-worker.addEventListener('message', (event: MessageEvent<{ id: number; reply: Reply }>) => {
-  waiting.get(event.data.id)?.(event.data.reply)
-  waiting.delete(event.data.id)
-})
+let worker = startWorker()
+
+/** Some frames and browsers refuse a worker, at once or a moment later. Then the page thinks by itself. */
+function startWorker(): Worker | null {
+  try {
+    const next = new Worker('worker.js')
+    next.addEventListener('message', (event: MessageEvent<{ id: number; reply: Reply }>) => {
+      waiting.get(event.data.id)?.resolve(event.data.reply)
+      waiting.delete(event.data.id)
+    })
+    next.addEventListener('error', () => {
+      worker = null
+      for (const [id, { question, resolve }] of waiting) {
+        waiting.delete(id)
+        resolve(answer(question))
+      }
+    })
+    return next
+  } catch {
+    return null
+  }
+}
 function ask(question: Question): Promise<Reply> {
   asked += 1
   const id = asked
   return new Promise((resolve) => {
-    waiting.set(id, resolve)
+    if (worker === null) {
+      // First the words "thinking" and the last move are drawn, then the page is busy.
+      setTimeout(() => resolve(answer(question)), 60)
+      return
+    }
+    waiting.set(id, { question, resolve })
     worker.postMessage({ id, question })
   })
 }
@@ -586,7 +609,7 @@ function showMenu(): void {
     ${choice('sound', t('sound'), [['off', t('off')], ['on', t('on')]], saved.sound ? 'on' : 'off')}
     ${choice('labels', t('labelMode'), [['learn', t('labelLearn')], ['always', t('labelAlways')], ['never', t('labelNever')]], saved.labels)}
     <div class="row"><button type="button" data-do="save">${t('save')}</button><button type="button" data-do="load">${t('load')}</button></div>
-    <p class="quiet">${t('about')}</p><p class="quiet keys">${t('keys')}</p></div>`
+    <p class="quiet">${t(store(saved) ? 'about' : 'aboutUnsaved')}</p><p class="quiet keys">${t('keys')}</p></div>`
   if (!sheet.open) sheet.showModal()
   // The level in play is in sight when the list opens.
   sheet.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' })
@@ -639,8 +662,7 @@ function loadFile(): void {
     Object.assign(saved, next)
     closeSheets()
     relabel()
-    if (saved.game !== null) open(saved.game)
-    else openLevel(nextLevel())
+    resume()
     tell(t('loaded'))
   })
   input.click()
@@ -750,8 +772,28 @@ document.addEventListener('keydown', (event) => {
   }
 })
 
-relabel()
-if (saved.game !== null) open(saved.game)
-else openLevel(nextLevel())
+/** Goes on with the unfinished game; one that cannot be read gives way to the next level. */
+function resume(): void {
+  try {
+    if (saved.game !== null) {
+      open(saved.game)
+      return
+    }
+  } catch {
+    saved.game = null
+  }
+  openLevel(nextLevel())
+}
 
-if ('serviceWorker' in navigator && isSecureContext) void navigator.serviceWorker.register('sw.js')
+/** The offline copy is an extra: where a frame refuses it, the game plays on without. */
+async function keepOffline(): Promise<void> {
+  try {
+    await navigator.serviceWorker.register('sw.js')
+  } catch {
+    // Nothing to do: no secure address, or a closed frame.
+  }
+}
+
+relabel()
+resume()
+void keepOffline()

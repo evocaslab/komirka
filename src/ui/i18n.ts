@@ -52,6 +52,8 @@ const uk = {
   loadBad: 'Це не файл із цієї гри.',
   loaded: 'Поступ відкрито.',
   about: 'Без реклами, без облікових записів, без стеження. Усе зберігається лише на цьому пристрої.',
+  aboutUnsaved:
+    'Без реклами, без облікових записів, без стеження. Тут браузер не дає зберігати, тож поступ зникне, коли закриєте гру. Збережіть його у файл.',
   print: 'Надрукувати на холодильник',
   sources: 'Звідки це відомо',
   bookNote:
@@ -123,6 +125,8 @@ const en: Record<Key, string> = {
   loadBad: 'This is not a file from this game.',
   loaded: 'Progress opened.',
   about: 'No ads, no accounts, no tracking. Everything stays on this device.',
+  aboutUnsaved:
+    'No ads, no accounts, no tracking. The browser does not let this page save, so progress is lost when you close it. Save it to a file.',
   print: 'Print for the fridge door',
   sources: 'How we know',
   bookNote:

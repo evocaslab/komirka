@@ -1,5 +1,6 @@
 import type { Level } from '../core/generate.ts'
 import type { Move } from '../core/rules.ts'
+import { GOODS } from '../data/goods.ts'
 import type { Lang } from '../data/goods.ts'
 
 export type LabelMode = 'learn' | 'always' | 'never'
@@ -74,8 +75,8 @@ function isGame(value: unknown): value is Game {
   return (
     level['specs'].length === level['board'].length &&
     level['specs'].every((spec) => isObject(spec) && typeof spec['cap'] === 'number') &&
-    level['board'].every((crate) => isObject(crate) && Array.isArray(crate['goods'])) &&
-    value['log'].every((move) => move === null || (isObject(move) && typeof move['from'] === 'number'))
+    level['board'].every((crate) => isObject(crate) && Array.isArray(crate['goods']) && crate['goods'].every((kind) => Number.isInteger(kind) && kind in GOODS)) &&
+    value['log'].every((move) => move === null || (isObject(move) && typeof move['from'] === 'number' && typeof move['to'] === 'number'))
   )
 }
 
@@ -88,10 +89,12 @@ export function load(): Saved {
   }
 }
 
-export function store(saved: Saved): void {
+/** False when the browser refuses to keep anything: private mode, a full disk, a closed frame. The game goes on. */
+export function store(saved: Saved): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(saved))
+    return true
   } catch {
-    // Private mode or a full disk: the game goes on without saving.
+    return false
   }
 }

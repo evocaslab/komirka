@@ -57,15 +57,15 @@ The other fridge drawer, a humid one: things that lose water quickly do not wilt
 
 | Good | Fact | Source |
 | --- | --- | --- |
-| Морква / Carrot | Next to apples a carrot turns bitter: that is what ethylene does to it. | [ucdCarrot](https://postharvest.ucdavis.edu/node/7265) |
+| Морква / Carrot | Carrots keep two to three weeks in the fridge. Keep them apart from apples: they are sensitive to ethylene. | [ndsu](https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf), [sdsu](https://extension.sdstate.edu/storage-life-vegetables) |
 | Буряк / Beetroot | Beetroot keeps one to two weeks in the fridge, but only a day outside it. | [ndsu](https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf) |
 | Капуста / Cabbage | Cabbage keeps one to two weeks in the drawer. Wrap it so that it does not dry out. | [ndsu](https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf) |
-| Броколі / Broccoli | Broccoli is very sensitive to ethylene: near fruit it turns yellow sooner. | [ucdBroccoli](https://postharvest.ucdavis.edu/produce-facts-sheets/broccoli) |
+| Броколі / Broccoli | Broccoli keeps three to five days in the cold. It is sensitive to ethylene, so keep it apart from fruit. | [ndsu](https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf), [sdsu](https://extension.sdstate.edu/storage-life-vegetables) |
 | Кукурудза / Sweetcorn | Keep cobs in their husks and moist, and eat them within a day or two. | [ndsu](https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf) |
 
 ## Сухо / Dry
 
-A dry spot with moving air, not the fridge. Not with potatoes: those like it damper. ([purdue](https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ho-125-w.html), [ksu](https://bookstore.ksre.ksu.edu/download/tips-for-storing-fresh-produce_MF3207))
+A dry spot with moving air, not the fridge. Not with potatoes: those like it damper. ([purdue](https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ho-125-w.html), [ksu](https://bookstore.ksre.ksu.edu/download/tips-for-storing-fresh-produce_MF3207), [iowa](https://blogs.extension.iastate.edu/answerline/2016/09/22/choosing-the-right-crisper-drawer-in-the-refrigerator))
 
 | Good | Fact | Source |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ A dry spot with moving air, not the fridge. Not with potatoes: those like it dam
 
 ## Темно / Dark
 
-Cool and with no light at all, but not in the fridge. ([sdsu](https://extension.sdstate.edu/storage-life-vegetables), [msu](https://extension.msstate.edu/publications/happyhealthy-fact-sheet-storage-tips))
+Cool and with no light at all, but not in the fridge. ([sdsu](https://extension.sdstate.edu/storage-life-vegetables), [msu](https://extension.msstate.edu/publications/happyhealthy-fact-sheet-storage-tips), [iowa](https://blogs.extension.iastate.edu/answerline/2016/09/22/choosing-the-right-crisper-drawer-in-the-refrigerator))
 
 | Good | Fact | Source |
 | --- | --- | --- |
@@ -84,11 +84,9 @@ Cool and with no light at all, but not in the fridge. ([sdsu](https://extension.
 
 ## Sources
 
-Read on 2026-12-26. `ucdCarrot` and `ucdBroccoli` were read only as search extracts (the site refused the page).
+Every page was opened and its text compared with the facts on 2026-12-26.
 
 - `ucd`: Storing Fresh Fruits and Vegetables for Better Taste (UC ANR 21590), University of California, <https://homeorchard.ucanr.edu/files/115275.pdf>
-- `ucdCarrot`: Carrot, produce fact sheet, UC Davis Postharvest, <https://postharvest.ucdavis.edu/node/7265>
-- `ucdBroccoli`: Broccoli, produce fact sheet, UC Davis Postharvest, <https://postharvest.ucdavis.edu/produce-facts-sheets/broccoli>
 - `ksu`: Tips for Storing Fresh Produce (MF3207), Kansas State University, <https://bookstore.ksre.ksu.edu/download/tips-for-storing-fresh-produce_MF3207>
 - `ndsu`: Food Storage Guide (FN579), North Dakota State University, <https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf>
 - `purdue`: Storing Vegetables and Fruits at Home (HO-125-W), Purdue University, <https://ag.purdue.edu/department/hla/extension/extension-publications-library/ext-pubs/ho-125-w.html>

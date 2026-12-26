@@ -29,14 +29,6 @@ export const SOURCES = {
     title: 'Storing Fresh Fruits and Vegetables for Better Taste (UC ANR 21590), University of California',
     url: 'https://homeorchard.ucanr.edu/files/115275.pdf',
   },
-  ucdCarrot: {
-    title: 'Carrot, produce fact sheet, UC Davis Postharvest',
-    url: 'https://postharvest.ucdavis.edu/node/7265',
-  },
-  ucdBroccoli: {
-    title: 'Broccoli, produce fact sheet, UC Davis Postharvest',
-    url: 'https://postharvest.ucdavis.edu/produce-facts-sheets/broccoli',
-  },
   ksu: {
     title: 'Tips for Storing Fresh Produce (MF3207), Kansas State University',
     url: 'https://bookstore.ksre.ksu.edu/download/tips-for-storing-fresh-produce_MF3207',
@@ -130,7 +122,7 @@ export const PLACES: readonly Place[] = [
       uk: 'Сухе місце, де ходить повітря, без холодильника. Не разом із картоплею: вона любить вологіше.',
       en: 'A dry spot with moving air, not the fridge. Not with potatoes: those like it damper.',
     },
-    sources: ['purdue', 'ksu'],
+    sources: ['purdue', 'ksu', 'iowa'],
   },
   {
     id: 'dark',
@@ -139,7 +131,7 @@ export const PLACES: readonly Place[] = [
       uk: 'Прохолодно й зовсім без світла, але не в холодильнику.',
       en: 'Cool and with no light at all, but not in the fridge.',
     },
-    sources: ['sdsu', 'msu'],
+    sources: ['sdsu', 'msu', 'iowa'],
   },
 ]
 
@@ -339,10 +331,10 @@ export const GOODS: readonly Good[] = [
     place: 'veg',
     name: { uk: 'Морква', en: 'Carrot' },
     fact: {
-      uk: 'Поруч із яблуками морква гіркне: так на неї діє етилен.',
-      en: 'Next to apples a carrot turns bitter: that is what ethylene does to it.',
+      uk: 'У холодильнику морква лежить два-три тижні. Тримайте її окремо від яблук: вона чутлива до етилену.',
+      en: 'Carrots keep two to three weeks in the fridge. Keep them apart from apples: they are sensitive to ethylene.',
     },
-    sources: ['ucdCarrot'],
+    sources: ['ndsu', 'sdsu'],
   },
   {
     id: 'beet',
@@ -369,10 +361,10 @@ export const GOODS: readonly Good[] = [
     place: 'veg',
     name: { uk: 'Броколі', en: 'Broccoli' },
     fact: {
-      uk: 'Броколі дуже чутлива до етилену: поруч із фруктами вона швидше жовтіє.',
-      en: 'Broccoli is very sensitive to ethylene: near fruit it turns yellow sooner.',
+      uk: 'Броколі лежить у холоді три-п’ять днів. Вона чутлива до етилену, тож тримайте її окремо від фруктів.',
+      en: 'Broccoli keeps three to five days in the cold. It is sensitive to ethylene, so keep it apart from fruit.',
     },
-    sources: ['ucdBroccoli'],
+    sources: ['ndsu', 'sdsu'],
   },
   {
     id: 'corn',
