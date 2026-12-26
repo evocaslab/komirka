@@ -1,0 +1,4 @@
+# A 7-day cooldown on new releases; only esbuild may run its install step (it fetches its own binary).
+minimumReleaseAge: 10080
+allowBuilds:
+  esbuild: true
