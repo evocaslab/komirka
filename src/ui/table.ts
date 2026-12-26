@@ -2,6 +2,7 @@
 import { BAG_ART, goodSvg, placeSvg } from './art.ts'
 import { GOODS, PLACES, PLACE_OF } from '../data/goods.ts'
 import type { CrateSpec } from '../core/rules.ts'
+import { arrowTo } from './keys.ts'
 
 export interface ChipView {
   /** Stays with the same good for the whole level, so that it glides when the board changes. */
@@ -64,7 +65,6 @@ export class Table {
     root.addEventListener('pointermove', (event) => this.move(event))
     root.addEventListener('pointerup', (event) => this.up(event, true))
     root.addEventListener('pointercancel', (event) => this.up(event, false))
-    root.addEventListener('keydown', (event) => this.arrows(event))
     // A click without a pointer comes from the keyboard or a screen reader.
     root.addEventListener('click', (event) => {
       const crate = this.crateOf(event.target)
@@ -290,13 +290,12 @@ export class Table {
     this.events.drop(drag.crate, to === drag.crate ? null : to)
   }
 
-  private arrows(event: KeyboardEvent): void {
-    const crate = this.crateOf(event.target)
-    if (crate === null) return
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -this.columns, ArrowDown: this.columns }[event.key]
-    if (step === undefined) return
+  /** An arrow key moves between the crates; from anywhere else on the page it enters the board. */
+  arrow(event: KeyboardEvent): boolean {
+    const next = arrowTo(event.key, this.crateOf(document.activeElement), this.columns, this.crateNodes.length)
+    if (next === null) return false
     event.preventDefault()
-    const next = Math.max(0, Math.min(this.crateNodes.length - 1, crate + step))
     this.focus(next)
+    return true
   }
 }
