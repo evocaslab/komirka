@@ -2,6 +2,8 @@
 
 **Play:** <https://games.evocaslab.com/komirka/>
 
+**How to play** (on that site): [English](docs/guide/en.md), [Українською](docs/guide/uk.md), [По-русски](docs/guide/ru.md).
+
 **English** · [Українською](#українською)
 
 A calm sorting game. Shopping lies mixed up in crates; put together what is kept in the same place at home. While you
