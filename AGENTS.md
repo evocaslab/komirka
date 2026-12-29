@@ -8,3 +8,9 @@
 - Colour is never the only sign. Every text exists in Ukrainian and English.
 - No run-time dependencies; the first load stays under 200 kB.
 - Original art, texts and levels only.
+
+## Development flow
+
+T0 commit: `git commit`, after `pnpm check`. T2 landing: `just q-check` on the branch merged with `main`. Never
+`--no-verify`; WIP is pushed. An unlanded branch first merges `origin/main first`, then continues, and lands only by
+the dev flow.

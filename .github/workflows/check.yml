@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   check:
+    # Hosted runners only once the repo is public; while it is private the local gate (just q-check) is the check.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
