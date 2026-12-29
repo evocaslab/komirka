@@ -1,0 +1,50 @@
+# Static scan with ommascan. No token, no secret.
+# Runs on a GitHub-hosted runner, never on our own: a pull request could run code there. The hosted image has no scanner
+# yet, so the job is skipped (shown as skipped, never green) until the repository variable OMMASCAN_CI is `true`; from
+# then on a missing scanner fails the run.
+# Never for a fork's pull request. Actions are pinned by full commit SHA.
+name: scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: scan-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ommascan:
+    if: >-
+      vars.OMMASCAN_CI == 'true'
+      && !github.event.repository.private
+      && github.event.pull_request.head.repo.fork != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request's scan reports only lines changed since its base.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: ommascan (built-in rules, fails on high)
+        env:
+          OMMASCAN_DIFF_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! command -v ommascan-ci >/dev/null; then
+            echo "::error::ommascan-ci is missing on the runner; nothing was scanned (install it, or unset OMMASCAN_CI)"
+            exit 1
+          fi
+          ommascan-ci
+      - name: Keep the report
+        if: ${{ !cancelled() && hashFiles('ommascan.sarif') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ommascan-report
+          path: ommascan.sarif
+          retention-days: 7

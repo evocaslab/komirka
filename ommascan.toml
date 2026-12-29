@@ -1,0 +1,6 @@
+# Findings of the scanner that are right code here, with the reason.
+
+[[ignore]]
+paths = ["src/ui/main.ts", "src/ui/table.ts"]
+rules = ["js-innerhtml"]
+reason = "Drawings, texts and numbers of the game itself; from a save only numbers and dates that the store has checked get there"

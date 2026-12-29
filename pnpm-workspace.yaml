@@ -1,0 +1,6 @@
+# A 7-day cooldown on new releases; only esbuild may run its install step (it fetches its own binary).
+minimumReleaseAge: 10080
+# A version with weaker publish trust than the one before it is refused.
+trustPolicy: no-downgrade
+allowBuilds:
+  esbuild: true

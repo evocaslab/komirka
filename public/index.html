@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <title>Комірка</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="description" content="Спокійна гра: розкладіть покупки туди, де їх справді варто тримати." />
+    <meta name="theme-color" content="#f3ead9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2b2520" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="top">
+        <button type="button" id="menu" class="round"></button>
+        <h1 id="name"></h1>
+        <button type="button" id="daily" class="round"></button>
+        <button type="button" id="book" class="round"></button>
+      </div>
+      <div id="places"></div>
+      <div id="table"></div>
+      <div id="words" role="status"></div>
+      <div id="tools">
+        <button type="button" id="undo"></button>
+        <button type="button" id="restart"></button>
+        <button type="button" id="labels"></button>
+        <button type="button" id="hint"></button>
+      </div>
+      <div id="spoken" class="hidden" aria-live="polite"></div>
+    </main>
+    <dialog id="menu-sheet"></dialog>
+    <dialog id="book-sheet"></dialog>
+    <dialog id="won"></dialog>
+    <script src="app.js"></script>
+  </body>
+</html>

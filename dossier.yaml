@@ -1,0 +1,22 @@
+# Which pages explain this repository. Checked with `dossier check`.
+schema: 1
+kind: web
+parts:
+  identity:
+    exempt: a small game; its name, icon and colours are in public/, and TRADEMARKS.md says how they may be used
+  purpose:
+    present: [README.md]
+  reasoning:
+    present: [docs/decisions/]
+  design:
+    present: [ARCHITECTURE.md, docs/user-stories.md]
+  contract:
+    present: [README.md, CHANGELOG.md]
+  trust:
+    present: [LICENSE, LICENSE-MIT, LICENSE-APACHE, SECURITY.md]
+  help:
+    exempt: the game explains itself on the screen, one new thing at a time; there is no manual to keep in step
+  agents:
+    present: [AGENTS.md]
+boundaries: # the core imports nothing but itself
+  cmd: [node, --test, tests/boundaries.test.ts]
