@@ -9,9 +9,9 @@ permissions: {}
 
 jobs:
   build:
-    # Hosted runners only once the repo is public: a tag pushed while it is private makes no release.
+    # Runs only once the repo is public: a tag pushed while it is private makes no release.
     if: ${{ !github.event.repository.private }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -37,7 +37,7 @@ jobs:
   publish:
     needs: build
     if: ${{ !github.event.repository.private }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: write # create the release

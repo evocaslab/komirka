@@ -22,7 +22,7 @@ jobs:
       vars.OMMASCAN_CI == 'true'
       && !github.event.repository.private
       && github.event.pull_request.head.repo.fork != true
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 15
     permissions:
       contents: read
