@@ -14,9 +14,9 @@ concurrency:
 
 jobs:
   check:
-    # Hosted runners only once the repo is public; while it is private the local gate (just q-check) is the check.
+    # Runs only once the repo is public; while it is private the local gate (just q-check) is the check.
     if: ${{ !github.event.repository.private }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
