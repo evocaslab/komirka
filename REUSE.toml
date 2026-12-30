@@ -1,4 +1,6 @@
 version = 1
+SPDX-PackageName = "komirka"
+SPDX-PackageDownloadLocation = "https://github.com/evocaslab/komirka"
 
 # The last matching table wins, so the narrow one comes after the catch-all.
 [[annotations]]
