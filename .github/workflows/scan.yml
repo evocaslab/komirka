@@ -1,4 +1,4 @@
-# Static scan with ommascan. No token, no secret.
+# Static scan of Komirka with ommascan. No token, no secret.
 # Runs on a GitHub-hosted runner, never on our own: a pull request could run code there. The hosted image has no scanner
 # yet, so the job is skipped (shown as skipped, never green) until the repository variable OMMASCAN_CI is `true`; from
 # then on a missing scanner fails the run.

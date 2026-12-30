@@ -1,6 +1,6 @@
-# Name and logo
+# Name and logo of Komirka
 
-The name and the logo identify this project. The licence covers the code, not the name and the logo.
+The name Komirka (Комірка) and its logo identify this project. The licence covers the code, not the name and the logo.
 
 **You may, without asking:**
 

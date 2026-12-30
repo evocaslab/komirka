@@ -1,6 +1,7 @@
-# Contributing
+# Contributing to Komirka
 
-Fixes, clearer words and translations are welcome. Run the checks the README names before you send a pull request.
+Fixes, clearer words and translations are welcome. Run `pnpm check` before you send a pull request. A fact about food
+needs a source that you read and that says it.
 
 - Send only work that is yours: no text, puzzle, picture or code copied from another game.
 - Sign each commit (`git commit -s`). The line `Signed-off-by` says that you agree to the
