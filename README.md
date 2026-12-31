@@ -40,7 +40,9 @@ pnpm facts    # write docs/FACTS.md again after a change of facts
 pnpm players  # simulated players on endless levels
 ```
 
-`dist/` is a plain static site with relative paths, so it can live in any folder of any web server.
+`dist/` is a plain static site with relative paths, so it can live in any folder of any web server. In a top-level
+folder named `komirka` (except on `github.io`) the game's menu also shows “All games”, a link to the folder above, where
+our list of games is.
 
 ## How this is built
 
