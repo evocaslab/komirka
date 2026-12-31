@@ -127,7 +127,7 @@ function isGame(value: unknown): value is Game {
   return (
     level['specs'].length === level['board'].length &&
     level['specs'].every((spec) => isObject(spec) && typeof spec['cap'] === 'number') &&
-    level['board'].every((crate) => isObject(crate) && Array.isArray(crate['goods']) && crate['goods'].every((kind) => Number.isInteger(kind) && kind in GOODS)) &&
+    level['board'].every((crate) => isObject(crate) && isCount(crate['wrapped']) && Array.isArray(crate['goods']) &&crate['goods'].every((kind) => Number.isInteger(kind) && kind in GOODS)) &&
     value['log'].every((move) => move === null || (isObject(move) && typeof move['from'] === 'number' && typeof move['to'] === 'number'))
   )
 }
